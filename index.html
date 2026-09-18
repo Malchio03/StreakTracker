@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Streak</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Study Streak</h1>
+    <div class="streak-badge">
+      <span id="streak-count">0</span>
+      <small>giorni di streak</small>
+    </div>
+  </header>
+
+  <section class="todo-section">
+    <h2>Sessione di oggi</h2>
+    <ul id="todo-list"></ul>
+
+    <form id="add-todo-form">
+      <input type="text" id="new-todo-input" placeholder="Nuovo task (es. 30 min ripasso)" required>
+      <button type="submit">Aggiungi</button>
+    </form>
+
+    <button id="confirm-btn" disabled>Conferma studio di oggi</button>
+    <p id="status-msg"></p>
+  </section>
+
+  <section class="grid-section">
+    <h2>Cronologia</h2>
+    <div id="heatmap-grid"></div>
+    <div class="legend">
+      <span class="cell grey"></span> nessuno studio
+      <span class="cell green"></span> studiato
+    </div>
+  </section>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

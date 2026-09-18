@@ -1,0 +1,162 @@
+* { box-sizing: border-box; }
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #0d1117;
+  color: #c9d1d9;
+  margin: 0;
+  padding: 2rem 1rem;
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+h1 { font-size: 1.6rem; margin: 0; }
+
+.streak-badge {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  text-align: center;
+}
+
+.streak-badge span {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #3fb950;
+  display: block;
+}
+
+.streak-badge small {
+  color: #8b949e;
+  font-size: 0.75rem;
+}
+
+section {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+#todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem 0;
+}
+
+#todo-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #21262d;
+}
+
+#todo-list li span {
+  flex: 1;
+}
+
+#todo-list li.done span {
+  text-decoration: line-through;
+  color: #8b949e;
+}
+
+#todo-list button.remove {
+  background: none;
+  border: none;
+  color: #f85149;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+#add-todo-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+#add-todo-form input {
+  flex: 1;
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  background: #0d1117;
+  color: #c9d1d9;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  background: #21262d;
+  color: #c9d1d9;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) { background: #30363d; }
+
+#confirm-btn {
+  width: 100%;
+  background: #238636;
+  border-color: #2ea043;
+  color: white;
+  font-weight: bold;
+  padding: 0.7rem;
+}
+
+#confirm-btn:disabled {
+  background: #21262d;
+  color: #8b949e;
+  cursor: not-allowed;
+}
+
+#status-msg {
+  text-align: center;
+  color: #8b949e;
+  min-height: 1.2rem;
+  margin: 0.5rem 0 0;
+}
+
+#heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(26, 1fr);
+  gap: 3px;
+}
+
+.cell {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: #21262d;
+  display: inline-block;
+}
+
+.cell.green { background: #2ea043; }
+.cell.grey { background: #21262d; }
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+  font-size: 0.8rem;
+  color: #8b949e;
+}
+
+.legend .cell {
+  width: 12px;
+  height: 12px;
+  margin-right: 0.3rem;
+}
