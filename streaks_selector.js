@@ -23,12 +23,16 @@ async function first_load() {
 const streak_wrapper = document.getElementById("streak_wrapper");
 function showStreaks()
 {
+  while (streak_wrapper.hasChildNodes()) { //TODO: optimize...
+    streak_wrapper.removeChild(streak_wrapper.firstChild);
+  }
   for(let i=0; i<max_streaks; i++)
   {
       if(!streaks_array[i].isFree)
       {
         const streak_window = document.createElement("div");
         streak_window.innerHTML = streaks_array[i].name;
+        streak_window.style.backgroundColor = streaks_array[i].colour;
         streak_wrapper.appendChild(streak_window);
       }
   }
@@ -74,6 +78,7 @@ const addBtn = document.getElementById('add-streak-btn');
 const modal = document.getElementById('add-streak-modal');
 const closeBtn = document.getElementById('modal-close');
 const cancelBtn = document.getElementById('modal-cancel');
+const nameInput = document.getElementById('new-streak-name');
 const colourInput = document.getElementById('new-streak-colour');
 const colourHexPreview = document.getElementById('colour-hex-preview');
 
@@ -104,8 +109,10 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
 });
 
-
-// TODO: qui andrà la logica vera di creazione (usando Streak/MemoryManager)
 document.getElementById('modal-confirm').addEventListener('click', () => {
   closeModal();
+  let name = nameInput.value;
+  let colour = colourInput.value;
+  addStreak(name, colour);
+  nameInput.value = "";
 });

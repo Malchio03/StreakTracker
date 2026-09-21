@@ -20,7 +20,15 @@ export class MemoryManager {
         } catch (err) {
             console.error('Errore nella lettura:', err);
         }
-    } 
+    }
+
+    static async reset() {
+         try {
+            localforage.clear();
+        } catch (err) {
+            console.error('Errore durante il reset:', err);
+        }
+    }
 }
 
 
