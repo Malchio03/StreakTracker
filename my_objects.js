@@ -1,17 +1,17 @@
 export class MemoryManager {
-    static save(id, object) {
+    static async save(id, object) {
         try {
             // Non serve convertire con JSON.stringify!
-            localforage.setItem(id, object);
+            await localforage.setItem(id, object);
             console.log('Dati salvati con successo');
         } catch (err) {
             console.error('Errore nel salvataggio:', err);
         }
     }
 
-    static load(id) {
+    static async load(id) {
         try {
-            let obj = localforage.getItem(id);
+            let obj = await localforage.getItem(id);
             if (obj == null) {
             console.log('Nessun dato trovato');
             }

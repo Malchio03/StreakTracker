@@ -16,4 +16,32 @@
 <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script> <!--TODO: meglio cambiare in file locali-->
 <script type="module" src="streaks_selector.js"></script>
 </body>
+<button id="add-streak-btn" class="fab-add" aria-haspopup="dialog" aria-controls="add-streak-modal">
+  <span class="fab-icon">+</span>
+</button>
+
+<div id="add-streak-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-labelledby="modal-title">
+        <div class="modal-header">
+            <h2 id="modal-title">Nuova streak</h2>
+            <button id="modal-close" class="modal-close" aria-label="Chiudi">&times;</button>
+        </div>
+
+        <div class="modal-body">
+            <label class="field-label" for="new-streak-name">Nome</label>
+            <input type="text" id="new-streak-name" placeholder="Es. Studio, Palestra, Lettura...">
+
+            <label class="field-label" for="new-streak-colour">Colore</label>
+            <div class="colour-input-wrap">
+                <input type="color" id="new-streak-colour" value="#3fb950">
+                <span class="colour-hex" id="colour-hex-preview">#3FB950</span>
+            </div>
+
+            <div class="modal-footer">
+                <button id="modal-cancel" class="btn-secondary">Annulla</button>
+                <button id="modal-confirm" class="btn-primary">Crea streak</button>
+            </div>
+        </div>
+    </div>
+</div>
 </html>

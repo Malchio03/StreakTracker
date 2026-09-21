@@ -29,8 +29,7 @@ function showStreaks()
       {
         const streak_window = document.createElement("div");
         streak_window.innerHTML = streaks_array[i].name;
-        streak_wrapper.appendChild(streak_window)
-        break;
+        streak_wrapper.appendChild(streak_window);
       }
   }
 }
@@ -44,6 +43,7 @@ function addStreak(name, colour) {
           let new_streak = new Streak(i, name, colour);
           streaks_array[i] = new_streak;
           res = true;
+          break;
       }
   }
 
@@ -69,3 +69,43 @@ async function setupPage() {
 }
 
 setupPage();
+
+const addBtn = document.getElementById('add-streak-btn');
+const modal = document.getElementById('add-streak-modal');
+const closeBtn = document.getElementById('modal-close');
+const cancelBtn = document.getElementById('modal-cancel');
+const colourInput = document.getElementById('new-streak-colour');
+const colourHexPreview = document.getElementById('colour-hex-preview');
+
+colourInput.addEventListener('input', () => {
+  colourHexPreview.textContent = colourInput.value.toUpperCase();
+});
+
+function openModal() {
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.getElementById('new-streak-name').focus();
+}
+
+function closeModal() {
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+addBtn.addEventListener('click', openModal);
+closeBtn.addEventListener('click', closeModal);
+cancelBtn.addEventListener('click', closeModal);
+
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+});
+
+
+// TODO: qui andrà la logica vera di creazione (usando Streak/MemoryManager)
+document.getElementById('modal-confirm').addEventListener('click', () => {
+  closeModal();
+});

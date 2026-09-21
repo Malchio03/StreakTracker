@@ -160,3 +160,171 @@ button:hover:not(:disabled) { background: #30363d; }
   height: 12px;
   margin-right: 0.3rem;
 }
+
+/* ==========================================================
+   Pulsante "Aggiungi" (FAB) e popup modale per nuova streak
+   ========================================================== */
+
+.fab-add {
+  position: fixed;
+  bottom: 1.8rem;
+  right: 1.8rem;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #238636;
+  border: 1px solid #2ea043;
+  color: white;
+  font-size: 1.8rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.fab-add:hover { background: #2ea043; transform: scale(1.06); }
+.fab-add:active { transform: scale(0.94); }
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(1, 4, 9, 0.65);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  z-index: 100;
+}
+.modal-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-box {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 380px;
+  padding: 1.4rem;
+  transform: translateY(16px) scale(0.96);
+  opacity: 0;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+.modal-overlay.open .modal-box {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.modal-header h2 { margin: 0; font-size: 1.15rem; }
+
+.modal-close {
+  background: none;
+  border: none;
+  color: #8b949e;
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+.modal-close:hover { color: #c9d1d9; }
+
+.field-label {
+  display: block;
+  font-size: 0.8rem;
+  color: #8b949e;
+  margin: 0.8rem 0 0.35rem;
+}
+
+#new-streak-name {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  background: #0d1117;
+  color: #c9d1d9;
+}
+#new-streak-name:focus {
+  outline: none;
+  border-color: #2ea043;
+}
+
+/* Color picker nativo (input type="color") */
+.colour-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+#new-streak-colour {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 2px solid #30363d;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+#new-streak-colour:hover {
+  border-color: #58a6ff;
+  transform: scale(1.05);
+}
+
+/* Chrome/Edge: rimuove il bordo interno quadrato dello swatch */
+#new-streak-colour::-webkit-color-swatch-wrapper {
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+#new-streak-colour::-webkit-color-swatch {
+  border: none;
+  border-radius: 50%;
+}
+
+/* Firefox */
+#new-streak-colour::-moz-color-swatch {
+  border: none;
+  border-radius: 50%;
+}
+
+.colour-hex {
+  font-family: monospace;
+  font-size: 0.9rem;
+  color: #8b949e;
+  letter-spacing: 0.5px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+.btn-secondary {
+  background: #21262d;
+  border: 1px solid #30363d;
+  color: #c9d1d9;
+}
+.btn-primary {
+  background: #238636;
+  border: 1px solid #2ea043;
+  color: white;
+  font-weight: 600;
+}
+.btn-primary:hover { background: #2ea043; }
