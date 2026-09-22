@@ -38,6 +38,13 @@ export class Streak {
         this.id = id;
         this.name = name;
         this.colour = colour;
+        this.tasks = new Map();
         //TODO: expand
+    }
+}
+
+export class Task {
+    constructor(name) {
+        this.name = name;
     }
 }

@@ -18,15 +18,29 @@
   </header>
 
   <section class="todo-section">
-    <h2>Sessione di oggi</h2>
+    <h2>I tuoi task</h2>
     <ul id="todo-list"></ul>
 
+    <!-- Form per aggiungere nuovi task -->
     <form id="add-todo-form">
-      <input type="text" id="new-todo-input" placeholder="Nuovo task (es. 30 min ripasso)" required>
+      <input type="text" name="task-name" id="new-todo-input" placeholder="Nuovo task (es. 30 min ripasso)" required>
       <button type="submit">Aggiungi</button>
     </form>
 
-    <button id="confirm-btn" disabled>Conferma studio di oggi</button>
+    <button id="confirm-btn" disabled>Conferma</button>
+    <p id="status-msg"></p>
+  </section>
+
+    <section class="task-checkbox">
+    <h2>Task completati oggi</h2>
+    <ul id="todo-list"></ul>
+
+    <!-- Form per confermare i task -->
+    <form id="confirm-task-form">
+      <!-- TODO qui js per generare i checkbox -->
+    </form>
+
+    <button id="confirm-btn" disabled>Conferma</button>
     <p id="status-msg"></p>
   </section>
 
