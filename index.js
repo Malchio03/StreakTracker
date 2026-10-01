@@ -3,15 +3,15 @@ import { MemoryManager, Streak, Task } from './my_objects.js';
 let streak;
 
 function showStreakData() {
+  if(streak.tasks.has(1))
     document.getElementById("todo-list").innerHTML = streak.tasks.get(1);
 }
 
 const addTodoForm = document.getElementById('add-todo-form');
-form.addEventListener('submit', (event) => {
+addTodoForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    const formData = new FormData(form);
 
-    let name = form.form.elements['task-name'].value;
+    let name = addTodoForm.form.elements['task-name'].value;
     const newTask = new Task(name);
     streak.tasks.set(1, newTask);
 
