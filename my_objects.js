@@ -38,12 +38,12 @@ export class Streak {
         this.id = id;
         this.name = name;
         this.colour = colour;
-        this.tasks = new Map();
+        this.todos = [];
         //TODO: expand
     }
 }
 
-export class Task {
+export class Task { //TODO: keep? They're now called Todos
     constructor(name) {
         this.name = name;
     }

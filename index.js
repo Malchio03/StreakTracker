@@ -1,8 +1,9 @@
-import { MemoryManager } from "../my_objects.js";
+import { MemoryManager, Streak } from "./my_objects.js";
 
 let todos = [];
 let nextId = 1;
-
+let streaks_array;
+let savedStreak;
 
 // =========================
 // ELEMENTI HTML
@@ -18,7 +19,9 @@ const list = document.getElementById("todo-list");
 // =========================
 
 async function saveTodos() {
-    await MemoryManager.save("todos", todos);
+    savedStreak.todos = todos;
+    streaks_array[savedStreak.id] = savedStreak;
+    MemoryManager.save("streaks_array", streaks_array);
 }
 
 
@@ -123,6 +126,8 @@ function renderTodos() {
 
         deleteButton.addEventListener("click", async () => {
 
+          //TODO: aggiungere prompt di conferma
+
             todos = todos.filter(
                 t => t.id !== todo.id
             );
@@ -143,7 +148,7 @@ function renderTodos() {
 
         editButton.addEventListener("click", async () => {
 
-            const newText = prompt(
+            const newText = prompt( //TODO: fare un pop up migliore
                 "Modifica il task:",
                 todo.text
             );
@@ -214,11 +219,21 @@ form.addEventListener("submit", async (event) => {
 
 async function loadTodos() {
 
-    const savedTodos = await MemoryManager.load("todos");
+    // 1. Carica i dati salvati
+    streaks_array = await MemoryManager.load("streaks_array");
 
-    if (savedTodos) {
+    const params = new URLSearchParams(window.location.search);
+    const streakId = params.get('streakId');
+    
+    if (streaks_array.length === 0) {
+        console.error("Failed to load streaks_array");
+    }
 
-        todos = savedTodos;
+    savedStreak = streaks_array[streakId]; // carichiamo la streak
+
+    if (savedStreak) {
+
+        todos = savedStreak.todos;
 
         if (todos.length > 0) {
 
