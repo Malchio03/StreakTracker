@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Study Streak</title>
 <link rel="stylesheet" href="style.css">
+<!-- Flatpickr CSS (Tema Dark ufficiale) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<!-- (Facoltativo ma consigliato) Traduzione in italiano -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/it.js"></script>
 </head>
 <body>
 
@@ -19,28 +27,29 @@
 
   <section class="todo-section">
     <h2>I tuoi task</h2>
-    <ul id="todo-list"></ul>
+    <ul id="todo-list" class="todo-list"></ul>
 
     <!-- Form per aggiungere nuovi task -->
-    <form id="add-todo-form">
+    <form id="add-todo-form" class="todo-form">
       <input type="text" name="task-name" id="new-todo-input" placeholder="Nuovo task (es. 30 min ripasso)" required>
       <button type="submit">Aggiungi</button>
     </form>
 
-    <button id="confirm-btn" disabled>Conferma</button>
+    <!--<button id="confirm-btn" disabled>Conferma</button>-->
     <p id="status-msg"></p>
   </section>
 
-    <section class="task-checkbox">
+    <section class="todo-section">
     <h2>Task completati oggi</h2>
-    <ul id="todo-list-completed"></ul>
+    <ul id="todo-list-completed" class="todo-list"></ul>
 
     <!-- Form per confermare i task -->
     <form id="confirm-task-form">
-      <!-- TODO qui js per generare i checkbox -->
+        <label for="date-selector">Giorno:</label>
+        <input type="text" id="date-selector" name="date" class="date-selector" placeholder="Seleziona data...">
     </form>
 
-    <button id="confirm-btn-tasks" disabled>Conferma</button>
+    <button id="confirm-btn" disabled>Conferma</button>
     <p id="status-msg"></p>
   </section>
 

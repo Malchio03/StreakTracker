@@ -1,5 +1,12 @@
 import { MemoryManager, Streak } from "./my_objects.js";
 
+flatpickr("#date-selector", {
+    locale: "it",           // Lingua italiana
+    dateFormat: "Y-m-d",    // Formato standard per i dati
+    defaultDate: "today",   // Imposta la data odierna di default
+    disableMobile: true     // Forza l'uso del widget grafico anche su smartphone (evitando il popup nativo mobile)
+});
+
 let todos = [];
 let nextId = 1;
 let streaks_array;
@@ -11,7 +18,8 @@ let savedStreak;
 
 const form = document.getElementById("add-todo-form");
 const input = document.getElementById("new-todo-input");
-const list = document.getElementById("todo-list");
+const optionlist = document.getElementById("todo-list");
+const tasklist = document.getElementById("todo-list-completed");
 
 
 // =========================
@@ -66,9 +74,9 @@ async function addTodo(text) {
 // RENDER DEI TODO
 // =========================
 
-function renderTodos() {
+function renderTodosOptions() {
 
-    list.innerHTML = "";
+    optionlist.innerHTML = "";
 
     todos.forEach(todo => {
 
@@ -194,10 +202,70 @@ function renderTodos() {
         li.appendChild(deleteButton);
         li.appendChild(editButton);
 
-        list.appendChild(li);
+        optionlist.appendChild(li);
     });
 }
 
+function renderTodos() {
+
+    tasklist.innerHTML = "";
+
+    todos.forEach(todo => {
+
+        const li = document.createElement("li");
+
+
+        // =========================
+        // CHECKBOX
+        // =========================
+
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.checked = todo.done;
+
+
+        // =========================
+        // TESTO
+        // =========================
+
+        const label = document.createElement("span");
+
+        label.textContent = todo.text;
+
+        if (todo.done) {
+            label.style.textDecoration = "line-through";
+        }
+
+
+        // =========================
+        // CAMBIO CHECKBOX
+        // =========================
+
+        checkbox.addEventListener("change", async () => {
+
+            todo.done = checkbox.checked;
+
+            if (todo.done) {
+                label.style.textDecoration = "line-through";
+            } else {
+                label.style.textDecoration = "none";
+            }
+
+            await saveTodos();
+        });
+
+
+        // =========================
+        // AGGIUNTA ELEMENTI ALLA LI
+        // =========================
+
+        li.appendChild(checkbox);
+        li.appendChild(label);
+
+        tasklist.appendChild(li);
+    });
+}
 
 // =========================
 // SUBMIT FORM
@@ -244,6 +312,7 @@ async function loadTodos() {
         }
     }
 
+    renderTodosOptions();
     renderTodos();
 }
 

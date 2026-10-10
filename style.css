@@ -50,13 +50,13 @@ section {
   margin-bottom: 1.5rem;
 }
 
-#todo-list {
+.todo-list {
   list-style: none;
   padding: 0;
   margin: 0 0 1rem 0;
 }
 
-#todo-list li {
+.todo-list li {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -64,16 +64,16 @@ section {
   border-bottom: 1px solid #21262d;
 }
 
-#todo-list li span {
+.todo-list li span {
   flex: 1;
 }
 
-#todo-list li.done span {
+.todo-list li.done span {
   text-decoration: line-through;
   color: #8b949e;
 }
 
-#todo-list button.remove {
+.todo-list button.remove {
   background: none;
   border: none;
   color: #f85149;
@@ -81,13 +81,13 @@ section {
   font-size: 0.9rem;
 }
 
-#add-todo-form {
+.todo-form {
   display: flex;
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
 
-#add-todo-form input {
+.todo-form input {
   flex: 1;
   padding: 0.5rem;
   border-radius: 6px;
@@ -328,3 +328,177 @@ button:hover:not(:disabled) { background: #30363d; }
   font-weight: 600;
 }
 .btn-primary:hover { background: #2ea043; }
+
+#confirm-task-form {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+
+#confirm-task-form label {
+  font-size: 0.85rem;
+  color: #8b949e;
+  font-weight: 500;
+}
+
+/* ==========================================================
+   1. Stile per l'input di testo (Il campo data visibile)
+   ========================================================== */
+.date-selector {
+  width: 20%;
+  padding: 0.55rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  background: #0d1117;
+  color: #c9d1d9;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.date-selector:focus {
+  outline: none;
+  border-color: #2ea043;
+  box-shadow: 0 0 0 3px rgba(46, 160, 67, 0.3);
+}
+
+/* ==========================================================
+   2. Stile della tendina Flatpickr (Tema GitHub Dark)
+   ========================================================== */
+.flatpickr-calendar.dark {
+  background: #161b22 !important;
+  border: 1px solid #30363d !important;
+  border-radius: 8px !important;
+  box-shadow: 0 16px 32px rgba(1, 4, 9, 0.85) !important;
+  font-family: system-ui, sans-serif !important;
+  color: #c9d1d9 !important;
+  padding: 0.6rem !important;
+  width: 280px !important;
+}
+
+/* Freccetta direzionale del popup */
+.flatpickr-calendar.dark.arrowTop:before,
+.flatpickr-calendar.dark.arrowTop:after {
+  border-bottom-color: #161b22 !important;
+}
+.flatpickr-calendar.dark.arrowBottom:before,
+.flatpickr-calendar.dark.arrowBottom:after {
+  border-top-color: #161b22 !important;
+}
+
+/* Header Mesi e Anni */
+.flatpickr-calendar.dark .flatpickr-months {
+  background: #161b22 !important;
+  border-bottom: 1px solid #21262d;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.flatpickr-calendar.dark .flatpickr-month {
+  background: #161b22 !important;
+  color: #c9d1d9 !important;
+  fill: #c9d1d9 !important;
+}
+
+.flatpickr-calendar.dark .flatpickr-current-month {
+  color: #c9d1d9 !important;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.flatpickr-calendar.dark .flatpickr-current-month input.cur-year {
+  color: #c9d1d9 !important;
+  font-weight: 600;
+}
+
+.flatpickr-calendar.dark .flatpickr-current-month .flatpickr-monthDropdown-months {
+  background: #161b22 !important;
+  color: #c9d1d9 !important;
+  border: 1px solid #30363d;
+  border-radius: 4px;
+  padding: 2px;
+}
+
+/* Frecce di navigazione dei mesi */
+.flatpickr-calendar.dark .flatpickr-prev-month, 
+.flatpickr-calendar.dark .flatpickr-next-month {
+  color: #8b949e !important;
+  fill: #8b949e !important;
+  border-radius: 4px;
+  top: 8px !important;
+}
+
+.flatpickr-calendar.dark .flatpickr-prev-month:hover, 
+.flatpickr-calendar.dark .flatpickr-next-month:hover {
+  background: #30363d !important;
+  color: #c9d1d9 !important;
+}
+
+.flatpickr-calendar.dark .flatpickr-prev-month:hover svg, 
+.flatpickr-calendar.dark .flatpickr-next-month:hover svg {
+  fill: #c9d1d9 !important;
+}
+
+/* Giorni della settimana (L, M, M, G, V, S, D) */
+.flatpickr-calendar.dark .flatpickr-weekdays {
+  background: #161b22 !important;
+}
+
+.flatpickr-calendar.dark span.flatpickr-weekday {
+  color: #8b949e !important;
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+/* Griglia dei giorni */
+.flatpickr-calendar.dark .flatpickr-days {
+  background: #161b22 !important;
+}
+
+.flatpickr-calendar.dark .flatpickr-day {
+  color: #c9d1d9 !important;
+  border-radius: 6px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  font-size: 0.85rem;
+  line-height: 36px;
+  height: 36px;
+  margin-top: 2px;
+}
+
+/* Giorni di mesi precedenti o successivi visibili nella griglia */
+.flatpickr-calendar.dark .flatpickr-day.prevMonthDay, 
+.flatpickr-calendar.dark .flatpickr-day.nextMonthDay {
+  color: #484f58 !important;
+}
+
+/* Hover sui giorni */
+.flatpickr-calendar.dark .flatpickr-day:hover,
+.flatpickr-calendar.dark .flatpickr-day.prevMonthDay:hover,
+.flatpickr-calendar.dark .flatpickr-day.nextMonthDay:hover {
+  background: #30363d !important;
+  border-color: #30363d !important;
+  color: #f0f6fc !important;
+}
+
+/* Evidenziazione del giorno odierno */
+.flatpickr-calendar.dark .flatpickr-day.today {
+  border-color: #58a6ff !important;
+  background: #1f242c !important;
+}
+
+.flatpickr-calendar.dark .flatpickr-day.today:hover {
+  background: #30363d !important;
+  border-color: #58a6ff !important;
+}
+
+/* Giorno selezionato (usa il verde GitHub) */
+.flatpickr-calendar.dark .flatpickr-day.selected, 
+.flatpickr-calendar.dark .flatpickr-day.selected:hover {
+  background: #238636 !important;
+  border-color: #2ea043 !important;
+  color: white !important;
+  font-weight: 600;
+}
