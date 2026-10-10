@@ -39,12 +39,11 @@ export class Streak {
         this.name = name;
         this.colour = colour;
         this.todos = [];
+        this.heatmap = new Map(); // [date: todos]
         //TODO: expand
     }
-}
 
-export class Task { //TODO: keep? They're now called Todos
-    constructor(name) {
-        this.name = name;
+    async commit(date, todos) {
+        this.heatmap.set(date, todos)
     }
 }

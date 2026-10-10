@@ -16,10 +16,11 @@ let savedStreak;
 // ELEMENTI HTML
 // =========================
 
-const form = document.getElementById("add-todo-form");
+const optionform = document.getElementById("add-todo-form");
 const input = document.getElementById("new-todo-input");
 const optionlist = document.getElementById("todo-list");
 const tasklist = document.getElementById("todo-list-completed");
+const confirmform = document.getElementById("confirm-task-form");
 
 
 // =========================
@@ -271,7 +272,7 @@ function renderTodos() {
 // SUBMIT FORM
 // =========================
 
-form.addEventListener("submit", async (event) => {
+optionform.addEventListener("submit", async (event) => {
 
     event.preventDefault();
 
@@ -280,6 +281,19 @@ form.addEventListener("submit", async (event) => {
     input.value = "";
 });
 
+confirmform.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const date = document.getElementById("date-selector").value;
+    // Seleziona tutti i checkbox spuntati all'interno del form
+    const checkedBoxes = confirmform.querySelectorAll('input[type="checkbox"]:checked');
+    // Trasforma la NodeList in un array con i loro valori
+    const checkboxes = Array.from(checkedBoxes).map(cb => cb.value);
+
+    savedStreak.commmit(date, checkboxes);
+    saveTodos(); //TODO: modificare da qui
+});
 
 // =========================
 // CARICAMENTO TODO
@@ -315,7 +329,6 @@ async function loadTodos() {
     renderTodosOptions();
     renderTodos();
 }
-
 
 // =========================
 // AVVIO APPLICAZIONE
