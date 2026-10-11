@@ -41,15 +41,15 @@
 
     <section class="todo-section">
     <h2>Task completati oggi</h2>
-    <ul id="todo-list-completed" class="todo-list"></ul>
 
     <!-- Form per confermare i task -->
     <form id="confirm-task-form">
+        <ul id="todo-list-completed" class="todo-list"></ul>
         <label for="date-selector">Giorno:</label>
         <input type="text" id="date-selector" name="date" class="date-selector" placeholder="Seleziona data...">
-    </form>
+        <button id="confirm-btn">Conferma</button>
+      </form>
 
-    <button id="confirm-btn">Conferma</button>
     <p id="status-msg"></p>
   </section>
 

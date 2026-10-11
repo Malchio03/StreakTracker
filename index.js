@@ -1,7 +1,7 @@
 import { MemoryManager, Streak } from "./my_objects.js";
 
 flatpickr("#date-selector", {
-    locale: "it",           // Lingua italiana
+    locale: "it",           // Lingua italiana //TODO: rileva da sistema
     dateFormat: "Y-m-d",    // Formato standard per i dati
     defaultDate: "today",   // Imposta la data odierna di default
     disableMobile: true     // Forza l'uso del widget grafico anche su smartphone (evitando il popup nativo mobile)
@@ -58,7 +58,7 @@ async function addTodo(text) {
     }
 
     const newTodo = {
-        id: nextId++,
+        id: nextId++, //TODO: remove
         text: trimmed,
         done: false
     };
@@ -92,6 +92,7 @@ function renderTodosOptions() {
 
         checkbox.type = "checkbox";
         checkbox.checked = todo.done;
+        checkbox.value = todo.text
 
 
         // =========================
@@ -291,8 +292,9 @@ confirmform.addEventListener("submit", async (event) => {
     // Trasforma la NodeList in un array con i loro valori
     const checkboxes = Array.from(checkedBoxes).map(cb => cb.value);
 
-    savedStreak.commmit(date, checkboxes);
-    saveTodos(); //TODO: modificare da qui
+    alert(checkboxes.toString())
+    //savedStreak.commit(date, checkboxes);
+    saveTodos(); //TODO: modificare da qui: salvare i commit come stringhe
 });
 
 // =========================

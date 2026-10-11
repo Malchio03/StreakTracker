@@ -330,7 +330,7 @@ button:hover:not(:disabled) { background: #30363d; }
 .btn-primary:hover { background: #2ea043; }
 
 #confirm-task-form {
-  display: flex;
+  display: block;
   align-items: center;
   gap: 0.8rem;
   margin-bottom: 1.2rem;
