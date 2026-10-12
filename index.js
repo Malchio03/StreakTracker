@@ -92,7 +92,7 @@ function renderTodosOptions() {
 
         checkbox.type = "checkbox";
         checkbox.checked = todo.done;
-        checkbox.value = todo.text
+        checkbox.value = todo.text;
 
 
         // =========================
@@ -225,6 +225,7 @@ function renderTodos() {
 
         checkbox.type = "checkbox";
         checkbox.checked = todo.done;
+        checkbox.value = todo.text;
 
 
         // =========================
@@ -292,8 +293,8 @@ confirmform.addEventListener("submit", async (event) => {
     // Trasforma la NodeList in un array con i loro valori
     const checkboxes = Array.from(checkedBoxes).map(cb => cb.value);
 
-    alert(checkboxes.toString())
-    //savedStreak.commit(date, checkboxes);
+    alert(checkboxes.toString()) //TODO: debug: remove
+    //savedStreak.commit(date, checkboxes); TODO: testare funzioni
     saveTodos(); //TODO: modificare da qui: salvare i commit come stringhe
 });
 
