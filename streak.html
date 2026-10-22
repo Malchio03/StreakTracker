@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Streak</title>
+<link rel="stylesheet" href="style.css">
+<!-- Flatpickr CSS (Tema Dark ufficiale) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<!-- (Facoltativo ma consigliato) Traduzione in italiano -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/it.js"></script>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Study Streak</h1>
+    <div class="streak-badge">
+      <span id="streak-count">0</span>
+      <small>giorni di streak</small>
+    </div>
+  </header>
+
+  <section class="todo-section">
+    <h2>I tuoi task</h2>
+    <ul id="todo-list" class="todo-list"></ul>
+
+    <!-- Form per aggiungere nuovi task -->
+    <form id="add-todo-form" class="todo-form">
+      <input type="text" name="task-name" id="new-todo-input" placeholder="Nuovo task (es. 30 min ripasso)" required>
+      <button type="submit">Aggiungi</button>
+    </form>
+
+    <!--<button id="confirm-btn" disabled>Conferma</button>-->
+    <p id="status-msg"></p>
+  </section>
+
+    <section class="todo-section">
+    <h2>Task completati oggi</h2>
+
+    <!-- Form per confermare i task -->
+    <form id="confirm-task-form">
+        <ul id="todo-list-completed" class="todo-list"></ul>
+        <label for="date-selector">Giorno:</label>
+        <input type="text" id="date-selector" name="date" class="date-selector" placeholder="Seleziona data...">
+        <button id="confirm-btn">Conferma</button>
+      </form>
+
+    <p id="status-msg"></p>
+  </section>
+
+  <section class="grid-section">
+    <h2>Cronologia</h2>
+    <div id="heatmap-grid"></div>
+    <div class="legend">
+      <span class="cell grey"></span> nessuno studio
+      <span class="cell green"></span> studiato
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
+<script type="module" src="index.js"></script>
+</body>
+</html>
