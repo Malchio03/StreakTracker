@@ -1,3 +1,9 @@
+/* =============================================================
+   Study Streak — stile
+   Palette "GitHub dark" (scelta originale del progetto), ora
+   raccolta in variabili CSS così si cambia in un punto solo.
+   ============================================================= */
+
 :root {
   color-scheme: dark;
 
@@ -13,6 +19,13 @@
   --accent-strong: #238636;
   --accent-border: #2ea043;
   --danger: #f85149;
+  --focus: #58a6ff;
+  --text-disabled: #484f58;
+  --fatal-bg: rgba(248, 81, 73, 0.1);
+  --fatal-border: rgba(248, 81, 73, 0.4);
+  --fatal-text: #ffa198;
+  --today-ring: rgba(240, 246, 252, 0.45);
+  --shadow: rgba(0, 0, 0, 0.45);
 
   /* Colore della streak aperta: lo imposta streak.js */
   --streak-colour: var(--accent);
@@ -24,148 +37,357 @@
   --cell-empty: #21262d;
 }
 
+/* Modalità Giorno: palette "GitHub light". Attivata da data-theme="light" su <html>. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --surface: #f6f8fa;
+  --surface-2: #eaeef2;
+  --border: #d0d7de;
+  --border-soft: #eaeef2;
+  --text: #1f2328;
+  --text-muted: #59636e;
+  --text-strong: #1f2328;
+  --accent: #1a7f37;
+  --accent-strong: #1f883d;
+  --accent-border: #1a7f37;
+  --danger: #cf222e;
+  --focus: #0969da;
+  --text-disabled: #8c959f;
+  --fatal-bg: #ffebe9;
+  --fatal-border: rgba(207, 34, 46, 0.4);
+  --fatal-text: #82071e;
+  --today-ring: rgba(31, 35, 40, 0.4);
+  --shadow: rgba(31, 35, 40, 0.15);
+
+  --cell-empty: #ebedf0;
+}
+
 * { box-sizing: border-box; }
 
 body {
-  font-family: system-ui, sans-serif;
-  background: #0d1117;
-  color: #c9d1d9;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
   margin: 0;
-  padding: 2rem 1rem;
+  /* safe-area: su Android/iOS edge-to-edge il contenuto non finisce sotto le barre di sistema */
+  padding:
+    calc(3.5rem + env(safe-area-inset-top, 0px))
+    1rem
+    calc(6rem + env(safe-area-inset-bottom, 0px));
+  line-height: 1.45;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .container {
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
 }
 
-header {
+[hidden] { display: none !important; }
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Bottone modalità Giorno / Notte (creato da theme.js) */
+.theme-toggle {
+  position: fixed;
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  right: 1rem;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--text-muted);
+  z-index: 60;
+}
+.theme-toggle:hover:not(:disabled) { color: var(--text-strong); }
+
+/* =========================
+   Intestazione
+   ========================= */
+
+.top-nav { margin-bottom: 1rem; }
+
+.back-link {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.back-link:hover { color: var(--text); }
+
+.page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 2rem;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
 
-h1 { font-size: 1.6rem; margin: 0; }
+h1 { font-size: 1.6rem; margin: 0; color: var(--text-strong); }
+h2 { font-size: 1.05rem; margin: 0 0 0.8rem; color: var(--text-strong); }
+
+.subtitle { margin: 0.2rem 0 0; color: var(--text-muted); font-size: 0.9rem; }
+.muted { color: var(--text-muted); font-size: 0.85rem; }
+
+.streak-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  word-break: break-word;
+}
+
+.colour-picker-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.colour-dot {
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  background: var(--streak-colour);
+  border: 2px solid transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+button.colour-dot:hover:not(:disabled) {
+  background: var(--streak-colour);
+  border-color: var(--text-strong);
+  transform: scale(1.2);
+  filter: none;
+}
+
+.colour-picker-popup {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.7rem 0.8rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  box-shadow: 0 8px 24px var(--shadow);
+  z-index: 50;
+  min-width: 220px;
+}
 
 .streak-badge {
-  background: #161b22;
-  border: 1px solid #30363d;
+  flex: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.6rem 1rem;
   text-align: center;
 }
-
 .streak-badge span {
-  font-size: 1.8rem;
-  font-weight: bold;
-  color: #3fb950;
   display: block;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--streak-colour);
+  font-variant-numeric: tabular-nums;
 }
+.streak-badge small { color: var(--text-muted); font-size: 0.75rem; }
 
-.streak-badge small {
-  color: #8b949e;
-  font-size: 0.75rem;
-}
+/* =========================
+   Sezioni
+   ========================= */
 
 section {
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 1.2rem 1.5rem;
-  margin-bottom: 1.5rem;
+  padding: 1.2rem 1.25rem;
+  margin-bottom: 1.25rem;
 }
 
-.todo-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 1rem 0;
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
 }
+.section-head h2 { margin: 0; }
+.section-intro { margin: -0.4rem 0 0.8rem; }
+
+.fatal {
+  background: var(--fatal-bg);
+  border: 1px solid var(--fatal-border);
+  color: var(--fatal-text);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+}
+
+.error-msg { color: var(--danger); font-size: 0.85rem; min-height: 1.2em; margin: 0.4rem 0 0; }
+.status-msg { color: var(--text-muted); font-size: 0.9rem; min-height: 1.3em; margin: 0.6rem 0; }
+.caption { color: var(--text-muted); font-size: 0.8rem; margin: 0; }
+
+/* =========================
+   Bottoni
+   ========================= */
+
+button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: var(--border); }
+button:disabled { cursor: not-allowed; }
+
+.btn-small { padding: 0.3rem 0.65rem; font-size: 0.85rem; }
+
+.btn-primary {
+  background: var(--accent-strong);
+  border-color: var(--accent-border);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-primary:hover:not(:disabled) { background: var(--accent-border); }
+
+.btn-secondary { background: var(--surface-2); }
+
+.btn-danger-text {
+  background: none;
+  border-color: transparent;
+  color: var(--danger);
+}
+.btn-danger-text:hover:not(:disabled) { background: rgba(248, 81, 73, 0.12); }
+
+/* Il bottone di commit prende il colore della streak */
+.btn-commit {
+  width: 100%;
+  padding: 0.75rem;
+  font-weight: 700;
+  background: var(--streak-colour);
+  border-color: var(--streak-colour);
+  color: var(--streak-contrast);
+}
+.btn-commit:hover:not(:disabled) { background: var(--streak-colour); filter: brightness(1.1); }
+.btn-commit:disabled {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.btn-undo { width: 100%; padding: 0.65rem; color: var(--text-muted); }
+
+/* =========================
+   Liste di task
+   ========================= */
+
+.todo-list { list-style: none; padding: 0; margin: 0 0 1rem; }
 
 .todo-list li {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid #21262d;
-}
-
-.todo-list li span {
-  flex: 1;
-}
-
-.todo-list li.done span {
-  text-decoration: line-through;
-  color: #8b949e;
-}
-
-.todo-list button.remove {
-  background: none;
-  border: none;
-  color: #f85149;
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-
-.todo-form {
-  display: flex;
   gap: 0.5rem;
-  margin-bottom: 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border-soft);
 }
+.todo-list li > span { flex: 1; word-break: break-word; }
+.todo-list li.empty { color: var(--text-muted); font-size: 0.9rem; border-bottom: 0; }
 
-.todo-form input {
+.check-row {
   flex: 1;
-  padding: 0.5rem;
-  border-radius: 6px;
-  border: 1px solid #30363d;
-  background: #0d1117;
-  color: #c9d1d9;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  cursor: pointer;
+  padding: 0.15rem 0;
+}
+.check-row input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--streak-colour);
+  flex: none;
+  cursor: inherit;
+}
+.check-row span { word-break: break-word; }
+
+.todo-list li.done .check-row span {
+  text-decoration: line-through;
+  color: var(--text-muted);
 }
 
-button {
-  padding: 0.5rem 1rem;
+.inline-edit,
+.todo-form input,
+#new-streak-name {
+  padding: 0.5rem 0.65rem;
   border-radius: 6px;
-  border: 1px solid #30363d;
-  background: #21262d;
-  color: #c9d1d9;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.inline-edit:focus,
+.todo-form input:focus,
+#new-streak-name:focus {
+  outline: none;
+  border-color: var(--streak-colour);
+}
+.inline-edit { flex: 1; min-width: 0; }
+
+.todo-form { display: flex; gap: 0.5rem; }
+.todo-form input { flex: 1; min-width: 0; }
+
+/* =========================
+   Giornata + selettore data
+   ========================= */
+
+.day-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.6rem;
+}
+.day-head label { font-size: 0.85rem; color: var(--text-muted); }
+
+.date-selector {
+  min-width: 11rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
   cursor: pointer;
 }
-
-button:hover:not(:disabled) { background: #30363d; }
-
-#confirm-btn {
-  width: 100%;
-  background: #238636;
-  border-color: #2ea043;
-  color: white;
-  font-weight: bold;
-  padding: 0.7rem;
+.date-selector:focus {
+  outline: none;
+  border-color: var(--streak-colour);
 }
 
-#confirm-btn:disabled {
-  background: #21262d;
-  color: #8b949e;
-  cursor: not-allowed;
-}
-
-#status-msg {
-  text-align: center;
-  color: #8b949e;
-  min-height: 1.2rem;
-  margin: 0.5rem 0 0;
-}
 /* =========================
    Griglia stile GitHub
    ========================= */
 
-/* Contenitore che scorre in orizzontale se la griglia non entra */
 .heatmap-scroll {
   overflow-x: auto;
   padding-bottom: 0.4rem;
   scrollbar-width: thin;
 }
 
-/* Struttura 2x2: [vuoto | mesi] sopra, [giorni settimana | caselle] sotto */
 .heatmap {
   display: grid;
   grid-template-columns: auto auto;
@@ -206,8 +428,6 @@ button:hover:not(:disabled) { background: #30363d; }
   grid-auto-flow: column; /* riempie per colonne: una colonna = una settimana */
   gap: var(--cell-gap);
 }
-
-/* Versione piccola per le card della homepage: solo caselle */
 .heatmap.compact { display: block; }
 .heatmap.compact .heatmap-grid { --cell: 9px; --cell-gap: 2px; }
 
@@ -220,7 +440,7 @@ button:hover:not(:disabled) { background: #30363d; }
 }
 .cell.future { visibility: hidden; }
 
-/* Livelli: stesso colore, opacità crescente (funziona con qualsiasi colore) */
+/* Livelli: stesso colore, opacità crescente (funziona con qualsiasi colore scelto) */
 .cell[data-level="1"],
 .cell[data-level="2"],
 .cell[data-level="3"],
@@ -229,12 +449,11 @@ button:hover:not(:disabled) { background: #30363d; }
 .cell[data-level="2"] { opacity: 0.55; }
 .cell[data-level="3"] { opacity: 0.78; }
 
-.cell.today { box-shadow: inset 0 0 0 1px rgba(240, 246, 252, 0.45); }
+.cell.today { box-shadow: inset 0 0 0 1px var(--today-ring); }
 .cell.selected { outline: 2px solid var(--text-strong); outline-offset: 1px; }
 .selectable .cell[data-key] { cursor: pointer; }
 .selectable .cell[data-key]:hover { outline: 1px solid var(--text-muted); outline-offset: 1px; }
 
-/* Riga sotto la griglia: didascalia a sinistra, legenda a destra */
 .heatmap-footer {
   display: flex;
   justify-content: space-between;
@@ -253,30 +472,73 @@ button:hover:not(:disabled) { background: #30363d; }
 }
 .legend span:not(.cell) { margin: 0 4px; }
 
-/* ==========================================================
-   Pulsante "Aggiungi" (FAB) e popup modale per nuova streak
-   ========================================================== */
+/* =========================
+   Card delle streak (homepage)
+   ========================= */
+
+.streak-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.75rem;
+}
+.streak-list .empty-state { grid-column: 1 / -1; }
+
+.streak-card {
+  display: block;
+  text-decoration: none;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--streak-colour);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.streak-card:hover { border-color: var(--streak-colour); }
+
+.streak-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem;
+}
+.streak-card-name { font-weight: 600; font-size: 1.05rem; color: var(--text-strong); word-break: break-word; }
+.streak-card-count { flex: none; font-weight: 700; color: var(--streak-colour); font-variant-numeric: tabular-nums; }
+
+.streak-card-status { margin: 0.15rem 0 0.6rem; font-size: 0.82rem; color: var(--text-muted); }
+.streak-card-status.done { color: var(--streak-colour); }
+
+.empty-state {
+  text-align: center;
+  padding: 1rem 0.5rem;
+  color: var(--text-muted);
+}
+.empty-state p { margin: 0 auto 1rem; max-width: 40ch; }
+
+.danger-zone { text-align: center; margin-top: 0.5rem; }
+
+/* =========================
+   FAB + popup nuova streak
+   ========================= */
 
 .fab-add {
   position: fixed;
-  bottom: 1.8rem;
+  bottom: calc(1.8rem + env(safe-area-inset-bottom, 0px));
   right: 1.8rem;
   width: 56px;
   height: 56px;
+  padding: 0;
   border-radius: 50%;
-  background: #238636;
-  border: 1px solid #2ea043;
-  color: white;
+  background: var(--accent-strong);
+  border: 1px solid var(--accent-border);
+  color: #fff;
   font-size: 1.8rem;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 14px var(--shadow);
   transition: transform 0.15s ease, background 0.2s ease;
 }
-.fab-add:hover { background: #2ea043; transform: scale(1.06); }
+.fab-add:hover:not(:disabled) { background: var(--accent-border); transform: scale(1.06); }
 .fab-add:active { transform: scale(0.94); }
 
 .modal-overlay {
@@ -292,305 +554,180 @@ button:hover:not(:disabled) { background: #30363d; }
   transition: opacity 0.2s ease, visibility 0.2s ease;
   z-index: 100;
 }
-.modal-overlay.open {
-  opacity: 1;
-  visibility: visible;
-}
+.modal-overlay.open { opacity: 1; visibility: visible; }
 
 .modal-box {
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
   width: 90%;
-  max-width: 380px;
+  max-width: 400px;
   padding: 1.4rem;
   transform: translateY(16px) scale(0.96);
   opacity: 0;
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 20px 50px var(--shadow);
 }
-.modal-overlay.open .modal-box {
-  transform: translateY(0) scale(1);
-  opacity: 1;
-}
+.modal-overlay.open .modal-box { transform: none; opacity: 1; }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 }
 .modal-header h2 { margin: 0; font-size: 1.15rem; }
 
 .modal-close {
   background: none;
   border: none;
-  color: #8b949e;
+  color: var(--text-muted);
   font-size: 1.4rem;
-  cursor: pointer;
-  padding: 0;
+  padding: 0 0.3rem;
   line-height: 1;
 }
-.modal-close:hover { color: #c9d1d9; }
+.modal-close:hover:not(:disabled) { color: var(--text); background: none; }
 
 .field-label {
   display: block;
   font-size: 0.8rem;
-  color: #8b949e;
+  color: var(--text-muted);
   margin: 0.8rem 0 0.35rem;
 }
 
-#new-streak-name {
-  width: 100%;
-  padding: 0.55rem 0.7rem;
-  border-radius: 6px;
-  border: 1px solid #30363d;
-  background: #0d1117;
-  color: #c9d1d9;
-}
-#new-streak-name:focus {
-  outline: none;
-  border-color: #2ea043;
-}
+#new-streak-name { width: 100%; }
 
-/* Color picker nativo (input type="color") */
 .colour-input-wrap {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
-#new-streak-colour {
+.colour-presets { display: flex; gap: 0.4rem; }
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+.swatch:hover:not(:disabled) { filter: brightness(1.15); }
+.swatch[aria-pressed="true"] { border-color: var(--text-strong); }
+
+#new-streak-colour,
+#streak-colour-input {
   -webkit-appearance: none;
   appearance: none;
-  width: 42px;
-  height: 42px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border: 2px solid #30363d;
+  border: 2px dashed var(--border);
   border-radius: 50%;
   background: none;
   cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.15s ease;
 }
-#new-streak-colour:hover {
-  border-color: #58a6ff;
-  transform: scale(1.05);
-}
+#new-streak-colour::-webkit-color-swatch-wrapper,
+#streak-colour-input::-webkit-color-swatch-wrapper { padding: 0; border-radius: 50%; overflow: hidden; }
+#new-streak-colour::-webkit-color-swatch,
+#streak-colour-input::-webkit-color-swatch { border: none; border-radius: 50%; }
+#new-streak-colour::-moz-color-swatch,
+#streak-colour-input::-moz-color-swatch { border: none; border-radius: 50%; }
 
-/* Chrome/Edge: rimuove il bordo interno quadrato dello swatch */
-#new-streak-colour::-webkit-color-swatch-wrapper {
-  padding: 0;
-  border-radius: 50%;
-  overflow: hidden;
-}
-#new-streak-colour::-webkit-color-swatch {
-  border: none;
-  border-radius: 50%;
-}
-
-/* Firefox */
-#new-streak-colour::-moz-color-swatch {
-  border: none;
-  border-radius: 50%;
-}
-
-.colour-hex {
-  font-family: monospace;
-  font-size: 0.9rem;
-  color: #8b949e;
-  letter-spacing: 0.5px;
-}
+.colour-hex { font-size: 0.85rem; color: var(--text-muted); }
 
 .modal-footer {
   display: flex;
   justify-content: flex-end;
   gap: 0.6rem;
-  margin-top: 1.4rem;
+  margin-top: 1rem;
 }
 
-.btn-secondary {
-  background: #21262d;
-  border: 1px solid #30363d;
-  color: #c9d1d9;
-}
-.btn-primary {
-  background: #238636;
-  border: 1px solid #2ea043;
-  color: white;
-  font-weight: 600;
-}
-.btn-primary:hover { background: #2ea043; }
-
-#confirm-task-form {
-  display: block;
-  align-items: center;
-  gap: 0.8rem;
-  margin-bottom: 1.2rem;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
 
-#confirm-task-form label {
-  font-size: 0.85rem;
-  color: #8b949e;
-  font-weight: 500;
+@media (max-width: 480px) {
+  h1 { font-size: 1.35rem; }
+  section { padding: 1rem; }
+  .fab-add { right: 1.2rem; }
 }
 
-/* ==========================================================
-   1. Stile per l'input di testo (Il campo data visibile)
-   ========================================================== */
-.date-selector {
-  width: 20%;
-  padding: 0.55rem 0.7rem;
-  border-radius: 6px;
-  border: 1px solid #30363d;
-  background: #0d1117;
-  color: #c9d1d9;
-  font-family: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
+/* =============================================================
+   Flatpickr — tema GitHub (dal file originale, con le variabili
+   al posto dei valori fissi, così segue la modalità Giorno/Notte,
+   e il colore della streak sul giorno selezionato)
+   ============================================================= */
 
-.date-selector:focus {
-  outline: none;
-  border-color: #2ea043;
-  box-shadow: 0 0 0 3px rgba(46, 160, 67, 0.3);
-}
-
-/* ==========================================================
-   2. Stile della tendina Flatpickr (Tema GitHub Dark)
-   ========================================================== */
-.flatpickr-calendar.dark {
-  background: #161b22 !important;
-  border: 1px solid #30363d !important;
+.flatpickr-calendar {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
   border-radius: 8px !important;
-  box-shadow: 0 16px 32px rgba(1, 4, 9, 0.85) !important;
-  font-family: system-ui, sans-serif !important;
-  color: #c9d1d9 !important;
-  padding: 0.6rem !important;
-  width: 280px !important;
+  box-shadow: 0 16px 32px var(--shadow) !important;
+  font-family: inherit !important;
+  color: var(--text) !important;
 }
+.flatpickr-calendar.arrowTop:before,
+.flatpickr-calendar.arrowTop:after { border-bottom-color: var(--border) !important; }
+.flatpickr-calendar.arrowBottom:before,
+.flatpickr-calendar.arrowBottom:after { border-top-color: var(--border) !important; }
 
-/* Freccetta direzionale del popup */
-.flatpickr-calendar.dark.arrowTop:before,
-.flatpickr-calendar.dark.arrowTop:after {
-  border-bottom-color: #161b22 !important;
+.flatpickr-calendar .flatpickr-months,
+.flatpickr-calendar .flatpickr-month,
+.flatpickr-calendar .flatpickr-weekdays,
+.flatpickr-calendar .flatpickr-days {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  fill: var(--text) !important;
 }
-.flatpickr-calendar.dark.arrowBottom:before,
-.flatpickr-calendar.dark.arrowBottom:after {
-  border-top-color: #161b22 !important;
+.flatpickr-calendar .flatpickr-current-month { font-size: 0.95rem; font-weight: 600; }
+.flatpickr-calendar .flatpickr-current-month .flatpickr-monthDropdown-months {
+  background: var(--surface) !important;
+  color: var(--text) !important;
 }
+.flatpickr-calendar .flatpickr-prev-month,
+.flatpickr-calendar .flatpickr-next-month { color: var(--text-muted) !important; fill: var(--text-muted) !important; }
+.flatpickr-calendar .flatpickr-prev-month:hover svg,
+.flatpickr-calendar .flatpickr-next-month:hover svg { fill: var(--text-strong) !important; }
 
-/* Header Mesi e Anni */
-.flatpickr-calendar.dark .flatpickr-months {
-  background: #161b22 !important;
-  border-bottom: 1px solid #21262d;
-  padding-bottom: 0.5rem;
-  margin-bottom: 0.4rem;
-}
-
-.flatpickr-calendar.dark .flatpickr-month {
-  background: #161b22 !important;
-  color: #c9d1d9 !important;
-  fill: #c9d1d9 !important;
-}
-
-.flatpickr-calendar.dark .flatpickr-current-month {
-  color: #c9d1d9 !important;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.flatpickr-calendar.dark .flatpickr-current-month input.cur-year {
-  color: #c9d1d9 !important;
+.flatpickr-calendar span.flatpickr-weekday {
+  background: var(--surface) !important;
+  color: var(--text-muted) !important;
   font-weight: 600;
 }
 
-.flatpickr-calendar.dark .flatpickr-current-month .flatpickr-monthDropdown-months {
-  background: #161b22 !important;
-  color: #c9d1d9 !important;
-  border: 1px solid #30363d;
-  border-radius: 4px;
-  padding: 2px;
-}
-
-/* Frecce di navigazione dei mesi */
-.flatpickr-calendar.dark .flatpickr-prev-month, 
-.flatpickr-calendar.dark .flatpickr-next-month {
-  color: #8b949e !important;
-  fill: #8b949e !important;
-  border-radius: 4px;
-  top: 8px !important;
-}
-
-.flatpickr-calendar.dark .flatpickr-prev-month:hover, 
-.flatpickr-calendar.dark .flatpickr-next-month:hover {
-  background: #30363d !important;
-  color: #c9d1d9 !important;
-}
-
-.flatpickr-calendar.dark .flatpickr-prev-month:hover svg, 
-.flatpickr-calendar.dark .flatpickr-next-month:hover svg {
-  fill: #c9d1d9 !important;
-}
-
-/* Giorni della settimana (L, M, M, G, V, S, D) */
-.flatpickr-calendar.dark .flatpickr-weekdays {
-  background: #161b22 !important;
-}
-
-.flatpickr-calendar.dark span.flatpickr-weekday {
-  color: #8b949e !important;
-  font-weight: 600;
-  font-size: 0.75rem;
-}
-
-/* Griglia dei giorni */
-.flatpickr-calendar.dark .flatpickr-days {
-  background: #161b22 !important;
-}
-
-.flatpickr-calendar.dark .flatpickr-day {
-  color: #c9d1d9 !important;
+.flatpickr-calendar .flatpickr-day {
+  position: relative;
+  color: var(--text) !important;
   border-radius: 6px !important;
-  border: 1px solid transparent !important;
-  background: transparent !important;
-  font-size: 0.85rem;
-  line-height: 36px;
-  height: 36px;
-  margin-top: 2px;
 }
-
-/* Giorni di mesi precedenti o successivi visibili nella griglia */
-.flatpickr-calendar.dark .flatpickr-day.prevMonthDay, 
-.flatpickr-calendar.dark .flatpickr-day.nextMonthDay {
-  color: #484f58 !important;
+.flatpickr-calendar .flatpickr-day.prevMonthDay,
+.flatpickr-calendar .flatpickr-day.nextMonthDay,
+.flatpickr-calendar .flatpickr-day.flatpickr-disabled { color: var(--text-disabled) !important; }
+.flatpickr-calendar .flatpickr-day:hover:not(.flatpickr-disabled) {
+  background: var(--border) !important;
+  border-color: var(--border) !important;
 }
-
-/* Hover sui giorni */
-.flatpickr-calendar.dark .flatpickr-day:hover,
-.flatpickr-calendar.dark .flatpickr-day.prevMonthDay:hover,
-.flatpickr-calendar.dark .flatpickr-day.nextMonthDay:hover {
-  background: #30363d !important;
-  border-color: #30363d !important;
-  color: #f0f6fc !important;
-}
-
-/* Evidenziazione del giorno odierno */
-.flatpickr-calendar.dark .flatpickr-day.today {
-  border-color: #58a6ff !important;
-  background: #1f242c !important;
-}
-
-.flatpickr-calendar.dark .flatpickr-day.today:hover {
-  background: #30363d !important;
-  border-color: #58a6ff !important;
-}
-
-/* Giorno selezionato (usa il verde GitHub) */
-.flatpickr-calendar.dark .flatpickr-day.selected, 
-.flatpickr-calendar.dark .flatpickr-day.selected:hover {
-  background: #238636 !important;
-  border-color: #2ea043 !important;
-  color: white !important;
+.flatpickr-calendar .flatpickr-day.today { border-color: var(--focus) !important; }
+.flatpickr-calendar .flatpickr-day.selected,
+.flatpickr-calendar .flatpickr-day.selected:hover {
+  background: var(--streak-colour) !important;
+  border-color: var(--streak-colour) !important;
+  color: var(--streak-contrast) !important;
   font-weight: 600;
 }
+
+/* Pallino sui giorni con commit */
+.flatpickr-calendar .flatpickr-day.has-commit::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--streak-colour);
+}
+.flatpickr-calendar .flatpickr-day.selected.has-commit::after { background: var(--streak-contrast); }

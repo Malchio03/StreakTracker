@@ -5,9 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
 <title>Study Streak</title>
+<!-- Applica il tema prima del primo disegno: evita il lampo di colore sbagliato -->
+<script>
+  (function () {
+    var theme;
+    try { theme = localStorage.getItem("theme"); } catch (e) {}
+    if (theme !== "light" && theme !== "dark") {
+      theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.dataset.theme = theme;
+    if (theme === "light") document.querySelector('meta[name="theme-color"]').content = "#ffffff";
+  })();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
 <div class="container">
   <header class="page-header">
     <div>
@@ -19,7 +32,9 @@
       <small>giorni di fila</small>
     </div>
   </header>
+
   <p id="fatal-msg" class="fatal" role="alert" hidden></p>
+
   <section>
     <div class="section-head">
       <h2>Attività complessiva</h2>
@@ -48,17 +63,19 @@
       <h2 id="modal-title">Nuova streak</h2>
       <button type="button" id="modal-close" class="modal-close" aria-label="Chiudi">&times;</button>
     </div>
+
     <form id="add-streak-form" class="modal-body" novalidate>
       <label class="field-label" for="new-streak-name">Nome</label>
       <input type="text" id="new-streak-name" maxlength="40" autocomplete="off" placeholder="Es. Studio, Palestra, Lettura">
+
       <span class="field-label" id="colour-label">Colore</span>
       <div class="colour-input-wrap" role="group" aria-labelledby="colour-label">
-        <div id="colour-presets" class="colour-presets"></div> 
+        <div id="colour-presets" class="colour-presets"></div>
         <input type="color" id="new-streak-colour" value="#3fb950" aria-label="Colore personalizzato">
         <span class="colour-hex" id="colour-hex-preview">#3FB950</span>
       </div>
 
-      <p id="modal-error" class="error-msg" role="alert"></p> 
+      <p id="modal-error" class="error-msg" role="alert"></p>
 
       <div class="modal-footer">
         <button type="button" id="modal-cancel" class="btn-secondary">Annulla</button>
@@ -68,6 +85,7 @@
   </div>
 </div>
 
+<!-- Librerie in locale: l'app deve funzionare offline dentro Capacitor -->
 <script src="vendor/localforage.min.js"></script>
 <script type="module" src="js/home.js"></script>
 </body>

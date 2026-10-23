@@ -1,340 +1,476 @@
-import { MemoryManager, Streak } from "./my_objects.js";
+// =============================================================
+// streak.js — pagina della singola streak (sostituisce index.js)
+// =============================================================
 
-flatpickr("#date-selector", {
-    locale: "it",           // Lingua italiana //TODO: rileva da sistema
-    dateFormat: "Y-m-d",    // Formato standard per i dati
-    defaultDate: "today",   // Imposta la data odierna di default
-    disableMobile: true     // Forza l'uso del widget grafico anche su smartphone (evitando il popup nativo mobile)
-});
+import { loadData, saveData } from "./storage.js";
+import {
+    addTask,
+    renameTask,
+    removeTask,
+    getDoneIds,
+    setTaskDone,
+    canCommit,
+    commitDay,
+    uncommitDay,
+    commitDates,
+    currentStreak,
+    bestStreak
+} from "./model.js";
 
-let todos = [];
-let nextId = 1;
-let streaks_array;
-let savedStreak;
+const PRESET_COLOURS = ["#3fb950", "#a371f7", "#e3b341", "#58a6ff", "#f778ba", "#f0883e"];
+import { renderHeatmap, renderLegend } from "./heatmap.js";
+import { todayKey, toKey, formatKey, LOCALE } from "./dates.js";
+import { el, readableTextColour, showFatal, plural } from "./ui.js";
+import { setupThemeToggle } from "./theme.js";
 
-// =========================
-// ELEMENTI HTML
-// =========================
+const $ = id => document.getElementById(id);
+const els = {
+    name: $("streak-name"),
+    count: $("streak-count"),
+    best: $("streak-best"),
+    content: $("streak-content"),
+    dayForm: $("day-form"),
+    dateInput: $("date-selector"),
+    checklist: $("day-checklist"),
+    dayStatus: $("day-status"),
+    confirmBtn: $("confirm-btn"),
+    undoBtn: $("undo-btn"),
+    taskList: $("task-list"),
+    addTaskForm: $("add-task-form"),
+    taskInput: $("new-task-input"),
+    taskError: $("task-error"),
+    historyGrid: $("history-grid"),
+    historyCaption: $("history-caption"),
+    historyLegend: $("history-legend"),
+    deleteBtn: $("delete-streak-btn"),
+    colourDotBtn: $("colour-dot-btn"),
+    colourPickerPopup: $("colour-picker-popup"),
+    colourInput: $("streak-colour-input"),
+    colourHex: $("streak-colour-hex"),
+    colourPresets: $("streak-colour-presets")
+};
 
-const optionform = document.getElementById("add-todo-form");
-const input = document.getElementById("new-todo-input");
-const optionlist = document.getElementById("todo-list");
-const tasklist = document.getElementById("todo-list-completed");
-const confirmform = document.getElementById("confirm-task-form");
+let data = null;
+let streak = null;
+let picker = null;
+let selectedDate = todayKey();
+let editingTaskId = null;
 
-
-// =========================
-// SALVATAGGIO
-// =========================
-
-async function saveTodos() {
-    savedStreak.todos = todos;
-    streaks_array[savedStreak.id] = savedStreak;
-    MemoryManager.save("streaks_array", streaks_array);
+async function persist() {
+    try {
+        await saveData(data);
+        return true;
+    } catch (err) {
+        console.error("Salvataggio fallito:", err);
+        alert("Non è stato possibile salvare le modifiche. Riprova.");
+        return false;
+    }
 }
 
-
 // =========================
-// AGGIUNTA TODO
+// RENDER
 // =========================
 
-async function addTodo(text) {
+function renderAll() {
+    renderHeader();
+    renderDay();
+    renderTasks();
+    renderHistory();
+}
 
-    const trimmed = text.trim();
+function renderHeader() {
+    const dates = commitDates(streak);
+    els.name.textContent = streak.name;
+    els.count.textContent = currentStreak(dates);
+    els.best.textContent = `Record: ${plural(bestStreak(dates), "giorno", "giorni")}`;
+}
 
-    // Non aggiungere task vuoti
-    if (trimmed.length === 0) {
+// ---------- Sezione "Giornata" ----------
+
+function renderDay() {
+    const entry = streak.history[selectedDate];
+    els.checklist.replaceChildren();
+
+    if (entry) {
+        // Giorno già confermato: mostriamo la "fotografia" salvata, in sola lettura.
+        for (const text of entry.completed) {
+            const li = el("li", "done");
+            const row = el("label", "check-row");
+            const box = el("input");
+            box.type = "checkbox";
+            box.checked = true;
+            box.disabled = true;
+            row.append(box, el("span", null, text));
+            li.appendChild(row);
+            els.checklist.appendChild(li);
+        }
+        els.confirmBtn.hidden = true;
+        els.undoBtn.hidden = false;
+        els.dayStatus.textContent = `Commit fatto: ${plural(entry.completed.length, "task completato", "task completati")}.`;
         return;
     }
 
-    // Non aggiungere duplicati
-    if (
-        todos.some(
-            todo => todo.text.toLowerCase() === trimmed.toLowerCase()
-        )
-    ) {
-        alert("Questo task esiste già!");
+    els.confirmBtn.hidden = false;
+    els.undoBtn.hidden = true;
+
+    if (streak.tasks.length === 0) {
+        els.checklist.appendChild(el("li", "empty", "Aggiungi almeno un task qui sotto per poter fare commit."));
+    }
+
+    const done = new Set(getDoneIds(streak, selectedDate));
+
+    for (const task of streak.tasks) {
+        const li = el("li");
+        li.classList.toggle("done", done.has(task.id));
+
+        // La <label> avvolge checkbox e testo: tutta la riga è cliccabile,
+        // comodo soprattutto su smartphone.
+        const row = el("label", "check-row");
+        const box = el("input");
+        box.type = "checkbox";
+        box.checked = done.has(task.id);
+        box.addEventListener("change", async () => {
+            setTaskDone(streak, selectedDate, task.id, box.checked);
+            li.classList.toggle("done", box.checked);
+            updateCommitState();
+            await persist(); // le spunte si salvano subito: chiudere l'app non le perde
+        });
+
+        row.append(box, el("span", null, task.text));
+        li.appendChild(row);
+        els.checklist.appendChild(li);
+    }
+
+    updateCommitState();
+}
+
+function updateCommitState() {
+    const total = streak.tasks.length;
+    const done = getDoneIds(streak, selectedDate).length;
+    const ready = canCommit(streak, selectedDate);
+
+    els.confirmBtn.disabled = !ready;
+
+    if (total === 0) {
+        els.dayStatus.textContent = "";
+    } else if (ready) {
+        els.dayStatus.textContent = `${done} di ${total}: puoi confermare la giornata.`;
+    } else {
+        els.dayStatus.textContent = `${done} di ${total} completati. Completa tutti i task per confermare.`;
+    }
+}
+
+// ---------- Sezione "I tuoi task" ----------
+
+function renderTasks() {
+    els.taskList.replaceChildren();
+
+    if (streak.tasks.length === 0) {
+        els.taskList.appendChild(el("li", "empty", "Nessun task. Scrivine uno qui sotto, ad esempio «30 min di ripasso»."));
         return;
     }
 
-    const newTodo = {
-        id: nextId++, //TODO: remove
-        text: trimmed,
-        done: false
+    for (const task of streak.tasks) {
+        els.taskList.appendChild(task.id === editingTaskId ? editRow(task) : viewRow(task));
+    }
+}
+
+function viewRow(task) {
+    const li = el("li");
+
+    const editBtn = el("button", "btn-small", "Modifica");
+    editBtn.type = "button";
+    editBtn.addEventListener("click", () => {
+        editingTaskId = task.id;
+        showTaskError("");
+        renderTasks();
+        els.taskList.querySelector(".inline-edit")?.focus();
+    });
+
+    const deleteBtn = el("button", "btn-small btn-danger-text", "Elimina");
+    deleteBtn.type = "button";
+    deleteBtn.addEventListener("click", async () => {
+        const ok = confirm(`Eliminare il task «${task.text}»?\nI giorni già confermati restano invariati.`);
+        if (!ok) return;
+        removeTask(streak, task.id);
+        await persist();
+        renderAll();
+    });
+
+    li.append(el("span", null, task.text), editBtn, deleteBtn);
+    return li;
+}
+
+// Modifica "in linea" al posto del prompt() del browser.
+function editRow(task) {
+    const li = el("li", "editing");
+
+    const input = el("input", "inline-edit");
+    input.type = "text";
+    input.value = task.text;
+    input.maxLength = 80;
+    input.setAttribute("aria-label", "Nuovo nome del task");
+
+    const save = async () => {
+        const result = renameTask(streak, task.id, input.value);
+        if (!result.ok) {
+            showTaskError(result.error);
+            input.focus();
+            return;
+        }
+        editingTaskId = null;
+        showTaskError("");
+        await persist();
+        renderAll();
     };
 
-    todos.push(newTodo);
+    const cancel = () => {
+        editingTaskId = null;
+        showTaskError("");
+        renderTasks();
+    };
 
-    await saveTodos();
-
-    renderTodos();
-}
-
-
-// =========================
-// RENDER DEI TODO
-// =========================
-
-function renderTodosOptions() {
-
-    optionlist.innerHTML = "";
-
-    todos.forEach(todo => {
-
-        const li = document.createElement("li");
-
-
-        // =========================
-        // CHECKBOX
-        // =========================
-
-        const checkbox = document.createElement("input");
-
-        checkbox.type = "checkbox";
-        checkbox.checked = todo.done;
-        checkbox.value = todo.text;
-
-
-        // =========================
-        // TESTO
-        // =========================
-
-        const label = document.createElement("span");
-
-        label.textContent = todo.text;
-
-        if (todo.done) {
-            label.style.textDecoration = "line-through";
-        }
-
-
-        // =========================
-        // CAMBIO CHECKBOX
-        // =========================
-
-        checkbox.addEventListener("change", async () => {
-
-            todo.done = checkbox.checked;
-
-            if (todo.done) {
-                label.style.textDecoration = "line-through";
-            } else {
-                label.style.textDecoration = "none";
-            }
-
-            await saveTodos();
-        });
-
-
-        // =========================
-        // BOTTONE ELIMINA
-        // =========================
-
-        const deleteButton = document.createElement("button");
-
-        deleteButton.textContent = "Elimina";
-
-        deleteButton.addEventListener("click", async () => {
-
-          //TODO: aggiungere prompt di conferma
-
-            todos = todos.filter(
-                t => t.id !== todo.id
-            );
-
-            await saveTodos();
-
-            renderTodos();
-        });
-
-
-        // =========================
-        // BOTTONE MODIFICA
-        // =========================
-
-        const editButton = document.createElement("button");
-
-        editButton.textContent = "Modifica";
-
-        editButton.addEventListener("click", async () => {
-
-            const newText = prompt( //TODO: fare un pop up migliore
-                "Modifica il task:",
-                todo.text
-            );
-
-            // L'utente ha premuto Annulla
-            if (newText === null) {
-                return;
-            }
-
-            const trimmed = newText.trim();
-
-            // Non permettere task vuoti
-            if (trimmed.length === 0) {
-                return;
-            }
-
-            // Controlla duplicati
-            if (
-                todos.some(
-                    t =>
-                        t.id !== todo.id &&
-                        t.text.toLowerCase() === trimmed.toLowerCase()
-                )
-            ) {
-                alert("Questo task esiste già!");
-                return;
-            }
-
-            todo.text = trimmed;
-
-            await saveTodos();
-
-            renderTodos();
-        });
-
-
-        // =========================
-        // AGGIUNTA ELEMENTI ALLA LI
-        // =========================
-
-        li.appendChild(checkbox);
-        li.appendChild(label);
-        li.appendChild(deleteButton);
-        li.appendChild(editButton);
-
-        optionlist.appendChild(li);
+    input.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); save(); }
+        if (e.key === "Escape") cancel();
     });
+
+    const saveBtn = el("button", "btn-small btn-primary", "Salva");
+    saveBtn.type = "button";
+    saveBtn.addEventListener("click", save);
+
+    const cancelBtn = el("button", "btn-small", "Annulla");
+    cancelBtn.type = "button";
+    cancelBtn.addEventListener("click", cancel);
+
+    li.append(input, saveBtn, cancelBtn);
+    return li;
 }
 
-function renderTodos() {
+function showTaskError(message) {
+    els.taskError.textContent = message;
+}
 
-    tasklist.innerHTML = "";
+// ---------- Sezione "Cronologia" ----------
 
-    todos.forEach(todo => {
+function renderHistory() {
+    renderHeatmap(els.historyGrid, {
+        weeks: 26,
+        colour: streak.colour,
+        selectedKey: selectedDate,
+        getDay: key => {
+            const entry = streak.history[key];
+            return {
+                level: entry ? 4 : 0,
+                title: `${formatKey(key)}: ${entry ? "commit fatto" : "nessun commit"}`
+            };
+        },
+        onSelect: key => selectDate(key, true)
+    });
 
-        const li = document.createElement("li");
+    const total = Object.keys(streak.history).length;
+    els.historyCaption.textContent =
+        `${plural(total, "giorno", "giorni")} con commit in totale. Tocca un giorno per aprirlo.`;
+}
 
+// =========================
+// SELEZIONE DATA
+// =========================
 
-        // =========================
-        // CHECKBOX
-        // =========================
+function selectDate(key, scrollToDay) {
+    if (key > todayKey()) return;
+    selectedDate = key;
+    if (picker) picker.setDate(key, false); // false = non richiama onChange (evita loop)
+    else els.dateInput.value = key;
+    renderDay();
+    renderHistory();
+    if (scrollToDay) els.dayForm.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
-        const checkbox = document.createElement("input");
-
-        checkbox.type = "checkbox";
-        checkbox.checked = todo.done;
-        checkbox.value = todo.text;
-
-
-        // =========================
-        // TESTO
-        // =========================
-
-        const label = document.createElement("span");
-
-        label.textContent = todo.text;
-
-        if (todo.done) {
-            label.style.textDecoration = "line-through";
-        }
-
-
-        // =========================
-        // CAMBIO CHECKBOX
-        // =========================
-
-        checkbox.addEventListener("change", async () => {
-
-            todo.done = checkbox.checked;
-
-            if (todo.done) {
-                label.style.textDecoration = "line-through";
-            } else {
-                label.style.textDecoration = "none";
-            }
-
-            await saveTodos();
+function setupDatePicker() {
+    // Fallback: se flatpickr non si carica, usiamo il selettore nativo.
+    if (typeof window.flatpickr !== "function") {
+        els.dateInput.type = "date";
+        els.dateInput.max = todayKey();
+        els.dateInput.value = selectedDate;
+        els.dateInput.addEventListener("change", () => {
+            if (els.dateInput.value) selectDate(els.dateInput.value, false);
         });
+        return;
+    }
 
+    // Stessa lingua dell'interfaccia; se la traduzione non è caricata si usa l'inglese.
+    const lang = (LOCALE || navigator.language || "en").slice(0, 2).toLowerCase();
 
-        // =========================
-        // AGGIUNTA ELEMENTI ALLA LI
-        // =========================
-
-        li.appendChild(checkbox);
-        li.appendChild(label);
-
-        tasklist.appendChild(li);
+    picker = window.flatpickr(els.dateInput, {
+        locale: window.flatpickr.l10ns[lang] ? lang : "default",
+        dateFormat: "Y-m-d",          // valore interno, uguale alle chiavi dello storico
+        altInput: true,               // ...ma all'utente mostriamo una data leggibile
+        altFormat: "j F Y",
+        altInputClass: "date-selector",
+        defaultDate: selectedDate,
+        maxDate: "today",             // niente commit nel futuro
+        disableMobile: true,
+        onChange: (_dates, dateStr) => {
+            if (dateStr) selectDate(dateStr, false);
+        },
+        // Pallino colorato sui giorni con commit dentro il calendario.
+        onDayCreate: (_dates, _str, _fp, dayElem) => {
+            if (streak.history[toKey(dayElem.dateObj)]) dayElem.classList.add("has-commit");
+        }
     });
 }
 
 // =========================
-// SUBMIT FORM
+// EVENTI
 // =========================
 
-optionform.addEventListener("submit", async (event) => {
-
+els.dayForm.addEventListener("submit", async event => {
     event.preventDefault();
-
-    await addTodo(input.value);
-
-    input.value = "";
+    if (!commitDay(streak, selectedDate)) return;
+    if (!(await persist())) return;
+    renderAll();
+    picker?.redraw();
+    els.dayStatus.textContent = `Commit fatto. Streak attuale: ${plural(currentStreak(commitDates(streak)), "giorno", "giorni")}.`;
 });
 
-confirmform.addEventListener("submit", async (event) => {
+els.undoBtn.addEventListener("click", async () => {
+    const ok = confirm(`Annullare il commit del ${formatKey(selectedDate)}?`);
+    if (!ok) return;
+    uncommitDay(streak, selectedDate);
+    await persist();
+    renderAll();
+    picker?.redraw();
+});
 
+els.addTaskForm.addEventListener("submit", async event => {
     event.preventDefault();
+    const result = addTask(streak, els.taskInput.value);
+    if (!result.ok) {
+        showTaskError(result.error);
+        return;
+    }
+    showTaskError("");
+    els.taskInput.value = "";
+    await persist();
+    renderAll();
+    els.taskInput.focus();
+});
 
-    const date = document.getElementById("date-selector").value;
-    // Seleziona tutti i checkbox spuntati all'interno del form
-    const checkedBoxes = confirmform.querySelectorAll('input[type="checkbox"]:checked');
-    // Trasforma la NodeList in un array con i loro valori
-    const checkboxes = Array.from(checkedBoxes).map(cb => cb.value);
-
-    alert(checkboxes.toString()) //TODO: debug: remove
-    //savedStreak.commit(date, checkboxes); TODO: testare funzioni
-    saveTodos(); //TODO: modificare da qui: salvare i commit come stringhe
+els.deleteBtn.addEventListener("click", async () => {
+    const ok = confirm(`Eliminare la streak «${streak.name}»?\nVerranno cancellati anche tutti i suoi commit. L'operazione non si può annullare.`);
+    if (!ok) return;
+    data.streaks = data.streaks.filter(s => s.id !== streak.id);
+    if (await persist()) location.href = "index.html";
 });
 
 // =========================
-// CARICAMENTO TODO
+// COLOR PICKER
 // =========================
 
-async function loadTodos() {
-
-    // 1. Carica i dati salvati
-    streaks_array = await MemoryManager.load("streaks_array");
-
-    const params = new URLSearchParams(window.location.search);
-    const streakId = params.get('streakId');
-    
-    if (streaks_array.length === 0) {
-        console.error("Failed to load streaks_array");
+function setColourPickerValue(hex) {
+    els.colourInput.value = hex;
+    els.colourHex.textContent = hex.toUpperCase();
+    for (const swatch of els.colourPresets.children) {
+        swatch.setAttribute("aria-pressed", String(swatch.dataset.colour === hex.toLowerCase()));
     }
+}
 
-    savedStreak = streaks_array[streakId]; // carichiamo la streak
+function applyColourVisual(hex) {
+    streak.colour = hex;
+    const root = document.documentElement.style;
+    root.setProperty("--streak-colour", hex);
+    root.setProperty("--streak-contrast", readableTextColour(hex));
+    renderHistory();
+    renderLegend(els.historyLegend, hex, [0, "nessun commit", 4, "commit"]);
+}
 
-    if (savedStreak) {
+async function pickColour(hex, closeAfter = false) {
+    applyColourVisual(hex);
+    setColourPickerValue(hex);
+    if (closeAfter) closeColourPicker();
+    await persist();
+}
 
-        todos = savedStreak.todos;
+function openColourPicker() {
+    setColourPickerValue(streak.colour);
+    els.colourPickerPopup.hidden = false;
+}
 
-        if (todos.length > 0) {
+function closeColourPicker() {
+    els.colourPickerPopup.hidden = true;
+}
 
-            nextId =
-                Math.max(
-                    ...todos.map(todo => todo.id)
-                ) + 1;
-        }
+function buildColourPresets() {
+    for (const colour of PRESET_COLOURS) {
+        const swatch = el("button", "swatch");
+        swatch.type = "button";
+        swatch.dataset.colour = colour;
+        swatch.style.backgroundColor = colour;
+        swatch.setAttribute("aria-label", `Colore ${colour}`);
+        swatch.addEventListener("click", () => pickColour(colour, true));
+        els.colourPresets.appendChild(swatch);
     }
+}
 
-    renderTodosOptions();
-    renderTodos();
+function setupColourPicker() {
+    buildColourPresets();
+
+    els.colourDotBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        if (!els.colourPickerPopup.hidden) closeColourPicker();
+        else openColourPicker();
+    });
+
+    els.colourPickerPopup.addEventListener("click", e => e.stopPropagation());
+
+    els.colourInput.addEventListener("input", () => {
+        applyColourVisual(els.colourInput.value);
+        setColourPickerValue(els.colourInput.value);
+    });
+
+    els.colourInput.addEventListener("change", async () => {
+        await persist();
+    });
+
+    document.addEventListener("click", () => {
+        if (!els.colourPickerPopup.hidden) closeColourPicker();
+    });
 }
 
 // =========================
-// AVVIO APPLICAZIONE
+// AVVIO
 // =========================
 
-loadTodos();
+async function init() {
+    try {
+        data = await loadData();
+    } catch (err) {
+        console.error("Lettura dati fallita:", err);
+        showFatal("Non riesco a leggere i dati salvati. Ricarica la pagina: i tuoi dati non sono stati modificati.");
+        return;
+    }
+
+    const id = new URLSearchParams(location.search).get("id");
+    streak = data.streaks.find(s => s.id === id);
+
+    if (!streak) {
+        showFatal("Questa streak non esiste più. Torna all'elenco e scegline un'altra.");
+        return;
+    }
+
+    // Il colore della streak diventa l'accento di tutta la pagina.
+    const root = document.documentElement.style;
+    root.setProperty("--streak-colour", streak.colour);
+    root.setProperty("--streak-contrast", readableTextColour(streak.colour));
+    document.title = `${streak.name} – Study Streak`;
+
+    els.content.hidden = false;
+    renderLegend(els.historyLegend, streak.colour, [0, "nessun commit", 4, "commit"]);
+    setupColourPicker();
+    setupDatePicker();
+    renderAll();
+}
+
+setupThemeToggle();
+init();

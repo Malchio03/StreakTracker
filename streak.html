@@ -2,68 +2,100 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Study Streak</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>Streak – Study Streak</title>
+<!-- Applica il tema prima del primo disegno: evita il lampo di colore sbagliato -->
+<script>
+  (function () {
+    var theme;
+    try { theme = localStorage.getItem("theme"); } catch (e) {}
+    if (theme !== "light" && theme !== "dark") {
+      theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.dataset.theme = theme;
+    if (theme === "light") document.querySelector('meta[name="theme-color"]').content = "#ffffff";
+  })();
+</script>
+<!-- Flatpickr in locale (offline). style.css va DOPO per sovrascrivere il tema. -->
+<link rel="stylesheet" href="vendor/flatpickr.min.css">
+<link rel="stylesheet" href="vendor/flatpickr-dark.css">
 <link rel="stylesheet" href="style.css">
-<!-- Flatpickr CSS (Tema Dark ufficiale) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
-
-<!-- Flatpickr JS -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<!-- (Facoltativo ma consigliato) Traduzione in italiano -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/it.js"></script>
 </head>
 <body>
 
 <div class="container">
-  <header>
-    <h1>Study Streak</h1>
+  <nav class="top-nav">
+    <a href="index.html" class="back-link">‹ Le tue streak</a>
+  </nav>
+
+  <header class="page-header">
+    <div>
+      <h1 class="streak-title">
+          <div class="colour-picker-wrap">
+            <button type="button" class="colour-dot" id="colour-dot-btn" aria-label="Cambia colore della streak" title="Cambia colore"></button>
+            <div id="colour-picker-popup" class="colour-picker-popup" hidden>
+              <div id="streak-colour-presets" class="colour-presets"></div>
+              <input type="color" id="streak-colour-input" value="#3fb950" aria-label="Colore personalizzato">
+              <span class="colour-hex" id="streak-colour-hex"></span>
+            </div>
+          </div>
+          <span id="streak-name">Caricamento…</span>
+        </h1>
+      <p id="streak-best" class="subtitle"></p>
+    </div>
     <div class="streak-badge">
       <span id="streak-count">0</span>
-      <small>giorni di streak</small>
+      <small>giorni di fila</small>
     </div>
   </header>
 
-  <section class="todo-section">
-    <h2>I tuoi task</h2>
-    <ul id="todo-list" class="todo-list"></ul>
+  <p id="fatal-msg" class="fatal" role="alert" hidden></p>
 
-    <!-- Form per aggiungere nuovi task -->
-    <form id="add-todo-form" class="todo-form">
-      <input type="text" name="task-name" id="new-todo-input" placeholder="Nuovo task (es. 30 min ripasso)" required>
-      <button type="submit">Aggiungi</button>
-    </form>
-
-    <!--<button id="confirm-btn" disabled>Conferma</button>-->
-    <p id="status-msg"></p>
-  </section>
-
-    <section class="todo-section">
-    <h2>Task completati oggi</h2>
-
-    <!-- Form per confermare i task -->
-    <form id="confirm-task-form">
-        <ul id="todo-list-completed" class="todo-list"></ul>
-        <label for="date-selector">Giorno:</label>
-        <input type="text" id="date-selector" name="date" class="date-selector" placeholder="Seleziona data...">
-        <button id="confirm-btn">Conferma</button>
+  <main id="streak-content" hidden>
+    <section>
+      <h2>Giornata</h2>
+      <form id="day-form" class="day-form">
+        <div class="day-head">
+          <label for="date-selector">Giorno</label>
+          <input type="text" id="date-selector" class="date-selector" placeholder="Seleziona data">
+        </div>
+        <ul id="day-checklist" class="todo-list checklist"></ul>
+        <p id="day-status" class="status-msg" role="status"></p>
+        <button type="submit" id="confirm-btn" class="btn-commit" disabled>Conferma la giornata</button>
+        <button type="button" id="undo-btn" class="btn-undo" hidden>Annulla il commit</button>
       </form>
+    </section>
 
-    <p id="status-msg"></p>
-  </section>
+    <section>
+      <h2>I tuoi task</h2>
+      <p class="muted section-intro">Sono i task da completare ogni giorno per poter fare commit.</p>
+      <ul id="task-list" class="todo-list"></ul>
+      <form id="add-task-form" class="todo-form">
+        <input type="text" id="new-task-input" maxlength="80" autocomplete="off" placeholder="Nuovo task (es. 30 min ripasso)" aria-label="Nuovo task">
+        <button type="submit">Aggiungi</button>
+      </form>
+      <p id="task-error" class="error-msg" role="alert"></p>
+    </section>
 
-  <section class="grid-section">
-    <h2>Cronologia</h2>
-    <div id="heatmap-grid"></div>
-    <div class="legend">
-      <span class="cell grey"></span> nessuno studio
-      <span class="cell green"></span> studiato
+    <section>
+      <h2>Cronologia</h2>
+      <div id="history-grid"></div>
+      <div class="heatmap-footer">
+        <p id="history-caption" class="caption"></p>
+        <div id="history-legend" class="legend"></div>
+      </div>
+    </section>
+
+    <div class="danger-zone">
+      <button type="button" id="delete-streak-btn" class="btn-danger-text">Elimina questa streak</button>
     </div>
-  </section>
+  </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
-<script type="module" src="index.js"></script>
+<script src="vendor/flatpickr.min.js"></script>
+<script src="vendor/flatpickr-it.js"></script>
+<script src="vendor/localforage.min.js"></script>
+<script type="module" src="js/streak.js"></script>
 </body>
 </html>
