@@ -2,46 +2,73 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
 <title>Study Streak</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="container">
+  <header class="page-header">
+    <div>
+      <h1>Study Streak</h1>
+      <p class="subtitle">Un commit al giorno, per ogni abitudine.</p>
+    </div>
+    <div class="streak-badge">
+      <span id="global-streak">0</span>
+      <small>giorni di fila</small>
+    </div>
+  </header>
+  <p id="fatal-msg" class="fatal" role="alert" hidden></p>
+  <section>
+    <div class="section-head">
+      <h2>Attività complessiva</h2>
+      <span id="global-best" class="muted"></span>
+    </div>
+    <div id="overview-grid"></div>
+    <div class="heatmap-footer">
+      <p id="overview-caption" class="caption">Più è intenso il colore, più streak hai portato avanti quel giorno.</p>
+      <div id="overview-legend" class="legend"></div>
+    </div>
+  </section>
 
-<h1>Your Streaks</h1>
-
-<div id="streak_wrapper">
+  <section>
+    <h2>Le tue streak</h2>
+    <div id="streak-list" class="streak-list"></div>
+  </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script> <!--TODO: meglio cambiare in file locali-->
-<script type="module" src="streaks_selector.js"></script>
-</body>
-<button id="add-streak-btn" class="fab-add" aria-haspopup="dialog" aria-controls="add-streak-modal">
-  <span class="fab-icon">+</span>
+<button id="add-streak-btn" class="fab-add" aria-haspopup="dialog" aria-controls="add-streak-modal" aria-label="Nuova streak">
+  <span class="fab-icon" aria-hidden="true">+</span>
 </button>
 
 <div id="add-streak-modal" class="modal-overlay" aria-hidden="true">
-    <div class="modal-box" role="dialog" aria-labelledby="modal-title">
-        <div class="modal-header">
-            <h2 id="modal-title">Nuova streak</h2>
-            <button id="modal-close" class="modal-close" aria-label="Chiudi">&times;</button>
-        </div>
-
-        <div class="modal-body">
-            <label class="field-label" for="new-streak-name">Nome</label>
-            <input type="text" id="new-streak-name" placeholder="Es. Studio, Palestra, Lettura...">
-
-            <label class="field-label" for="new-streak-colour">Colore</label>
-            <div class="colour-input-wrap">
-                <input type="color" id="new-streak-colour" value="#3fb950">
-                <span class="colour-hex" id="colour-hex-preview">#3FB950</span>
-            </div>
-
-            <div class="modal-footer">
-                <button id="modal-cancel" class="btn-secondary">Annulla</button>
-                <button id="modal-confirm" class="btn-primary">Crea streak</button>
-            </div>
-        </div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 id="modal-title">Nuova streak</h2>
+      <button type="button" id="modal-close" class="modal-close" aria-label="Chiudi">&times;</button>
     </div>
+    <form id="add-streak-form" class="modal-body" novalidate>
+      <label class="field-label" for="new-streak-name">Nome</label>
+      <input type="text" id="new-streak-name" maxlength="40" autocomplete="off" placeholder="Es. Studio, Palestra, Lettura">
+      <span class="field-label" id="colour-label">Colore</span>
+      <div class="colour-input-wrap" role="group" aria-labelledby="colour-label">
+        <div id="colour-presets" class="colour-presets"></div> 
+        <input type="color" id="new-streak-colour" value="#3fb950" aria-label="Colore personalizzato">
+        <span class="colour-hex" id="colour-hex-preview">#3FB950</span>
+      </div>
+
+      <p id="modal-error" class="error-msg" role="alert"></p> 
+
+      <div class="modal-footer">
+        <button type="button" id="modal-cancel" class="btn-secondary">Annulla</button>
+        <button type="submit" class="btn-primary">Crea streak</button>
+      </div>
+    </form>
+  </div>
 </div>
+
+<script src="vendor/localforage.min.js"></script>
+<script type="module" src="js/home.js"></script>
+</body>
 </html>
