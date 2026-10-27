@@ -15,8 +15,6 @@ export function createEmptyData() {
     return { version: SCHEMA_VERSION, streaks: [] };
 }
 
-// Questa funzione controlla se un valore è un colore esadecimale valido nel formato #rrggbb
-// cioè un # seguito da esattamente 6 cifre esadecimali. Restituisce true o false.
 export function isValidColour(colour) {
     return typeof colour === "string" && /^#[0-9a-f]{6}$/i.test(colour);
 }
@@ -80,13 +78,6 @@ export function removeTask(streak, taskId) {
     }
 }
 
-// =========================
-// SPUNTE DEL GIORNO (bozza)
-// =========================
-// Lo stato "fatto" NON è salvato sul task (come in todo.done), ma
-// per data. Così domani le spunte ripartono da zero da sole, e si
-// possono compilare anche giorni passati senza toccare oggi.
-
 export function getDoneIds(streak, date) {
     const draft = streak.drafts[date] ?? [];
     const existing = new Set(streak.tasks.map(t => t.id));
@@ -105,20 +96,36 @@ export function setTaskDone(streak, date, taskId, done) {
 // =========================
 // COMMIT
 // =========================
-// REGOLA: si può fare commit di un giorno solo se TUTTI i task sono
-// stati completati.  (TO DO: da decidere se permettere commit parziali)
 
 export function canCommit(streak, date) {
     if (date > todayKey()) return false;          // niente commit nel futuro
     if (streak.history[date]) return false;       // già fatto
     if (streak.tasks.length === 0) return false;  // niente da completare
-    return getDoneIds(streak, date).length === streak.tasks.length;
+    return getDoneIds(streak, date).length > 0;
+}
+
+export function isFullDay(streak, date) {
+    return streak.tasks.length > 0 && getDoneIds(streak, date).length === streak.tasks.length;
+}
+
+export function isPartialCommit(entry) {
+    return entry.completed.length < entry.total;
+}
+
+// Livello della griglia (0–4) per un giorno confermato: 4 solo se completo,
+// 1–3 in proporzione ai task fatti se parziale.
+export function commitLevel(entry) {
+    if (!entry) return 0;
+    if (!isPartialCommit(entry)) return 4;
+    return Math.min(3, Math.max(1, Math.ceil((entry.completed.length / entry.total) * 3)));
 }
 
 export function commitDay(streak, date) {
     if (!canCommit(streak, date)) return false;
 
     const doneIds = new Set(getDoneIds(streak, date));
+    // Salviamo i TESTI dei task (una "fotografia" del giorno): se in
+    // futuro rinomini o elimini un task, lo storico resta leggibile.
     streak.history[date] = {
         completed: streak.tasks.filter(t => doneIds.has(t.id)).map(t => t.text),
         total: streak.tasks.length,
@@ -175,7 +182,7 @@ export function bestStreak(dateSet) {
     return best;
 }
 
-// elenco delle streak con commit in quella data.
+// Mappa data -> elenco delle streak con commit in quella data.
 // Serve alla griglia generale della homepage.
 export function aggregateByDate(streaks) {
     const map = new Map();

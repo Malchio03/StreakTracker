@@ -10,6 +10,9 @@ import {
     getDoneIds,
     setTaskDone,
     canCommit,
+    isFullDay,
+    isPartialCommit,
+    commitLevel,
     commitDay,
     uncommitDay,
     commitDates,
@@ -18,6 +21,7 @@ import {
 } from "./model.js";
 
 const PRESET_COLOURS = ["#3fb950", "#a371f7", "#e3b341", "#58a6ff", "#f778ba", "#f0883e"];
+const HISTORY_LEGEND = ["Parziale", 1, 2, 3, 4, "Completo"];
 import { renderHeatmap, renderLegend } from "./heatmap.js";
 import { todayKey, toKey, formatKey, LOCALE } from "./dates.js";
 import { el, readableTextColour, showFatal, plural } from "./ui.js";
@@ -106,7 +110,9 @@ function renderDay() {
         }
         els.confirmBtn.hidden = true;
         els.undoBtn.hidden = false;
-        els.dayStatus.textContent = `Commit fatto: ${plural(entry.completed.length, "task completato", "task completati")}.`;
+        els.dayStatus.textContent = isPartialCommit(entry)
+            ? `Commit parziale: ${entry.completed.length} di ${entry.total} task completati.`
+            : `Commit fatto: ${plural(entry.completed.length, "task completato", "task completati")}.`;
         return;
     }
 
@@ -149,14 +155,21 @@ function updateCommitState() {
     const done = getDoneIds(streak, selectedDate).length;
     const ready = canCommit(streak, selectedDate);
 
+    const full = isFullDay(streak, selectedDate);
+
     els.confirmBtn.disabled = !ready;
+    els.confirmBtn.textContent = ready && !full
+        ? `Conferma giornata parziale (${done} di ${total})`
+        : "Conferma la giornata";
 
     if (total === 0) {
         els.dayStatus.textContent = "";
-    } else if (ready) {
+    } else if (full) {
         els.dayStatus.textContent = `${done} di ${total}: puoi confermare la giornata.`;
+    } else if (ready) {
+        els.dayStatus.textContent = `${done} di ${total} completati. Puoi già confermare: la streak continua, ma il giorno risulterà parziale.`;
     } else {
-        els.dayStatus.textContent = `${done} di ${total} completati. Completa tutti i task per confermare.`;
+        els.dayStatus.textContent = `0 di ${total} completati. Spunta almeno un task per confermare.`;
     }
 }
 
@@ -260,10 +273,11 @@ function renderHistory() {
         selectedKey: selectedDate,
         getDay: key => {
             const entry = streak.history[key];
-            return {
-                level: entry ? 4 : 0,
-                title: `${formatKey(key)}: ${entry ? "commit fatto" : "nessun commit"}`
-            };
+            let label = "nessun commit";
+            if (entry) label = isPartialCommit(entry)
+                ? `commit parziale (${entry.completed.length} di ${entry.total})`
+                : "commit completo";
+            return { level: commitLevel(entry), title: `${formatKey(key)}: ${label}` };
         },
         onSelect: key => selectDate(key, true)
     });
@@ -331,7 +345,8 @@ els.dayForm.addEventListener("submit", async event => {
     if (!(await persist())) return;
     renderAll();
     picker?.redraw();
-    els.dayStatus.textContent = `Commit fatto. Streak attuale: ${plural(currentStreak(commitDates(streak)), "giorno", "giorni")}.`;
+    const kind = isPartialCommit(streak.history[selectedDate]) ? "Commit parziale fatto" : "Commit fatto";
+    els.dayStatus.textContent = `${kind}. Streak attuale: ${plural(currentStreak(commitDates(streak)), "giorno", "giorni")}.`;
 });
 
 els.undoBtn.addEventListener("click", async () => {
@@ -382,7 +397,7 @@ function applyColourVisual(hex) {
     root.setProperty("--streak-colour", hex);
     root.setProperty("--streak-contrast", readableTextColour(hex));
     renderHistory();
-    renderLegend(els.historyLegend, hex, [0, "nessun commit", 4, "commit"]);
+    renderLegend(els.historyLegend, hex, HISTORY_LEGEND);
 }
 
 async function pickColour(hex, closeAfter = false) {
@@ -466,7 +481,7 @@ async function init() {
     document.title = `${streak.name} – Study Streak`;
 
     els.content.hidden = false;
-    renderLegend(els.historyLegend, streak.colour, [0, "nessun commit", 4, "commit"]);
+    renderLegend(els.historyLegend, streak.colour, HISTORY_LEGEND);
     setupColourPicker();
     setupDatePicker();
     renderAll();

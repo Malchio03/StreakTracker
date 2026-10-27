@@ -11,7 +11,9 @@ import {
     currentStreak,
     bestStreak,
     aggregateByDate,
-    getDoneIds
+    getDoneIds,
+    isPartialCommit,
+    commitLevel
 } from "./model.js";
 import { renderHeatmap, renderLegend } from "./heatmap.js";
 import { todayKey, formatKey } from "./dates.js";
@@ -120,8 +122,11 @@ function renderStreakList() {
         head.appendChild(el("span", "streak-card-count", plural(count, "giorno", "giorni")));
 
         const status = el("p", "streak-card-status");
-        if (streak.history[today]) {
-            status.textContent = "Commit di oggi fatto";
+        const todayEntry = streak.history[today];
+        if (todayEntry) {
+            status.textContent = isPartialCommit(todayEntry)
+                ? `Commit di oggi parziale (${todayEntry.completed.length} di ${todayEntry.total})`
+                : "Commit di oggi fatto";
             status.classList.add("done");
         } else if (streak.tasks.length === 0) {
             status.textContent = "Nessun task: aprila per aggiungerne";
@@ -135,7 +140,7 @@ function renderStreakList() {
             colour: streak.colour,
             compact: true,
             getDay: key => ({
-                level: streak.history[key] ? 4 : 0,
+                level: commitLevel(streak.history[key]),
                 title: formatKey(key)
             })
         });
