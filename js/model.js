@@ -3,6 +3,7 @@ import { todayKey, shiftKey } from "./dates.js";
 export const SCHEMA_VERSION = 1;
 export const DEFAULT_COLOUR = "#3fb950";
 
+// Questa funzione genera un identificativo univoco per ogni elemento creato
 export function newId() {
     if (globalThis.crypto && typeof crypto.randomUUID === "function") {
         return crypto.randomUUID();
@@ -70,8 +71,8 @@ export function renameTask(streak, taskId, rawText) {
 }
 
 export function removeTask(streak, taskId) {
-    streak.tasks = streak.tasks.filter(t => t.id !== taskId);
-    // Pulisce le spunte non confermate che puntavano a quel task.
+    streak.tasks = streak.tasks.filter(t => t.id !== taskId);     // filter() restituisce un nuovo array contenente tutti gli elementi che soddisfano la condizione
+    // Pulisce le spunte non confermate che puntavano a quel task
     for (const date of Object.keys(streak.drafts)) {
         streak.drafts[date] = streak.drafts[date].filter(id => id !== taskId);
         if (streak.drafts[date].length === 0) delete streak.drafts[date];
@@ -97,6 +98,7 @@ export function setTaskDone(streak, date, taskId, done) {
 // COMMIT
 // =========================
 
+// Questa funzione verifica se è possibile confermare una giornata
 export function canCommit(streak, date) {
     if (date > todayKey()) return false;          // niente commit nel futuro
     if (streak.history[date]) return false;       // già fatto
@@ -104,6 +106,7 @@ export function canCommit(streak, date) {
     return getDoneIds(streak, date).length > 0;
 }
 
+// Verifica se sono stati completati tutti i task della giornata
 export function isFullDay(streak, date) {
     return streak.tasks.length > 0 && getDoneIds(streak, date).length === streak.tasks.length;
 }

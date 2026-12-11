@@ -1,8 +1,3 @@
-// =============================================================
-// home.js — homepage: griglia generale + elenco delle streak
-// (sostituisce streaks_selector.js)
-// =============================================================
-
 import { loadData, saveData } from "./storage.js";
 import {
     createStreak,
@@ -55,9 +50,9 @@ let selectedOverviewKey = null;
 // =========================
 
 function render() {
-    renderSummary();
-    renderOverview();
-    renderStreakList();
+    renderSummary();       // Aggiorna il riepilogo generale: streak corrente e record
+    renderOverview();     // Costruisce la griglia generale con i commit di tutte le streak
+    renderStreakList();  // Mostra le singole streak create dall'utente
 }
 
 function renderSummary() {
@@ -67,8 +62,8 @@ function renderSummary() {
 }
 
 function renderOverview() {
-    const byDate = aggregateByDate(data.streaks);
-    const total = data.streaks.length;
+    const byDate = aggregateByDate(data.streaks);    // contiene le streak raggruppate per data
+    const total = data.streaks.length;              // total contiene il numero totale di streak create
 
     renderHeatmap(els.overviewGrid, {
         weeks: 52,
@@ -95,8 +90,11 @@ function describeDay(key, pushed) {
     return `${date}: ${pushed.map(s => s.name).join(", ")}`;
 }
 
+// Questa funzione si occupa di mostrare le singole streak nella homepage
 function renderStreakList() {
-    els.streakList.replaceChildren();
+    els.streakList.replaceChildren();       // rimuove tutti i figli dell'elemento HTML
+
+    // Caso 1: nessuna streak
 
     if (data.streaks.length === 0) {
         const empty = el("div", "empty-state");
@@ -108,6 +106,8 @@ function renderStreakList() {
         els.streakList.appendChild(empty);
         return;
     }
+
+    // Caso 2: esistono delle streak
 
     const today = todayKey();
 
@@ -162,6 +162,7 @@ function setColour(hex) {
     }
 }
 
+// Questa funzione genera dinamicamente i pulsanti colorati del popup
 function buildPresets() {
     for (const colour of PRESET_COLOURS) {
         const swatch = el("button", "swatch");
@@ -174,6 +175,7 @@ function buildPresets() {
     }
 }
 
+// Serve ad aprire il popup che permette all'utente di creare una nuova streak
 function openModal() {
     if (!data) return;
     els.form.reset();

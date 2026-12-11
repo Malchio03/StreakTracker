@@ -1,7 +1,3 @@
-// =============================================================
-// streak.js — pagina della singola streak (sostituisce index.js)
-// =============================================================
-
 import { loadData, saveData } from "./storage.js";
 import {
     addTask,
