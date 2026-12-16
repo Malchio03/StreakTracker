@@ -1,5 +1,9 @@
 # 🔥 Study Streak
 
+<p align="center">
+  <img src="VideoDemo.gif" alt="Study Streak Demo" width="320">
+</p>
+
 **🇮🇹 [Italiano](#-italiano) · 🇬🇧 [English](#-english)**
 
 ---
